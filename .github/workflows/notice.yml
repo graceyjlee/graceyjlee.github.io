@@ -1,0 +1,19 @@
+name: 블로그 공지 업데이트
+on:
+  schedule:
+    - cron: "17 21 * * *"   # 매일 오전 6시 17분 (서울)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/update_notice.py
+      - run: |
+          if git diff --quiet; then echo "no change"; exit 0; fi
+          git config user.name "yeolmae-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -am "공지사항 블로그 글 업데이트"
+          git push
