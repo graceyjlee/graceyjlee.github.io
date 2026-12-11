@@ -39,6 +39,28 @@ async function getList(env) {
 }
 const clean = (s, n) => String(s || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, n);
 
+
+// ---- 방문자 수 (하루에 같은 사람은 1명) ----
+const BOT = /bot|crawl|spider|slurp|yeti|daum|kakaotalk-scrap|facebookexternalhit|preview|headless|lighthouse|curl|wget|python|monitor/i;
+function kstDate(d = new Date()) {
+  return new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+}
+async function countVisit(req, env) {
+  try {
+    const ua = req.headers.get("User-Agent") || "";
+    if (!ua || BOT.test(ua)) return;
+    const ip = req.headers.get("CF-Connecting-IP") || "";
+    const day = kstDate();
+    const h = b64(await crypto.subtle.digest("SHA-256", enc.encode(day + "|" + ip + "|" + ua))).slice(0, 10);
+    const key = "visits:" + day;
+    const rec = (await env.REVIEWS.get(key, "json")) || { n: 0, seen: [] };
+    if (rec.seen.includes(h)) return;
+    rec.seen.push(h);
+    rec.n = rec.seen.length;
+    await env.REVIEWS.put(key, JSON.stringify(rec), { expirationTtl: 400 * 86400 });
+  } catch {}
+}
+
 async function api(req, env, url) {
   const p = url.pathname;
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
@@ -125,6 +147,15 @@ async function api(req, env, url) {
     return json(req, { ok: true });
   }
 
+  if (p === "/api/admin/visits" && req.method === "GET") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 볼 수 있어요." }, 403);
+    const days = [];
+    const now = Date.now();
+    for (let i = 0; i < 30; i++) days.push(kstDate(new Date(now - i * 86400e3)));
+    const vals = await Promise.all(days.map((d) => env.REVIEWS.get("visits:" + d, "json")));
+    return json(req, days.map((d, i) => ({ date: d, n: vals[i] ? vals[i].n : 0 })));
+  }
+
   if (p === "/api/admin/check" && req.method === "POST") {
     return json(req, { ok: await isAdmin(env, req.headers.get("X-Admin-Key")) });
   }
@@ -201,9 +232,13 @@ async function api(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/api/")) return api(req, env, url);
+    const pg = url.pathname;
+    if (req.method === "GET" && (pg === "/" || pg === "/index.html" || pg === "/growth.html" || pg === "/growth") && (req.headers.get("Accept") || "").includes("text/html")) {
+      ctx.waitUntil(countVisit(req, env));
+    }
     return env.ASSETS.fetch(req);
   },
 };

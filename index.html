@@ -300,7 +300,7 @@ a.appendChild(i);a.appendChild(t);box.appendChild(a)})}).catch(function(){})})()
 <div class="sec-head"><h2>수강 후기</h2><span>학생·학부모님이 직접 남긴 이야기</span></div>
 <div class="rv-wrap">
 <div>
-<div class="rv-admin" id="rvAdmin">관리자 모드 · 후기마다 삭제 버튼이 보여요 <button type="button" class="rv-more" id="rvLogout" style="padding:4px 10px;margin-left:6px">나가기</button></div>
+<div class="rv-admin" id="rvAdmin">관리자 모드 · 후기마다 삭제 버튼이 보여요 <button type="button" class="rv-more" id="rvLogout" style="padding:4px 10px;margin-left:6px">나가기</button><div id="rvVisits" style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:400"></div></div>
 <div class="rv-list" id="rvList"><div class="rv-empty">후기를 불러오는 중이에요…</div></div>
 </div>
 <form class="rv-form" id="rvForm" autocomplete="off">
@@ -327,6 +327,21 @@ var list=document.getElementById('rvList'),msg=document.getElementById('rvMsg'),
 var KEY='yeolmaeAdminKey',shown=6,data=[];
 function admin(){return sessionStorage.getItem(KEY)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function loadVisits(){
+  var box=document.getElementById('rvVisits');if(!admin()||!box)return;
+  box.textContent='방문자 수를 불러오는 중이에요…';
+  fetch(API+'/api/admin/visits',{headers:{'X-Admin-Key':admin()}}).then(function(r){return r.json()}).then(function(v){
+    if(!Array.isArray(v)){box.textContent='방문자 수를 불러오지 못했어요.';return}
+    var sum=function(a){return a.reduce(function(t,x){return t+x.n},0)};
+    var mx=Math.max.apply(null,v.slice(0,14).map(function(x){return x.n}).concat([1]));
+    var h='<div style="font-weight:700;margin-bottom:8px">홈페이지 방문자 수 <span style="font-weight:400;color:var(--muted);font-size:12px">(같은 사람은 하루 1명)</span></div>';
+    h+='<div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px">';
+    [['오늘',v[0].n],['어제',v[1].n],['최근 7일',sum(v.slice(0,7))],['최근 30일',sum(v)]].forEach(function(c){h+='<div><div style="font-size:12px;color:var(--muted)">'+c[0]+'</div><div style="font-size:22px;font-weight:800;color:var(--accent)">'+c[1]+'명</div></div>'});
+    h+='</div><div style="display:flex;align-items:flex-end;gap:4px;height:90px">';
+    v.slice(0,14).reverse().forEach(function(x){var ht=Math.round(x.n/mx*70);h+='<div title="'+x.date+' · '+x.n+'명" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><span style="font-size:10px;color:var(--muted)">'+x.n+'</span><div style="width:100%;max-width:22px;height:'+Math.max(ht,2)+'px;background:var(--accent);border-radius:3px 3px 0 0;opacity:.85"></div><span style="font-size:10px;color:var(--muted);margin-top:3px">'+x.date.slice(8)+'</span></div>'});
+    box.innerHTML=h+'</div>';
+  }).catch(function(){box.textContent='방문자 수를 불러오지 못했어요.'});
+}
 function render(){
   list.innerHTML='';adminBar.style.display=admin()?'block':'none';
   if(!data.length){list.appendChild(el('div','rv-empty','아직 후기가 없어요. 첫 후기를 남겨 주세요.'));return}
@@ -377,16 +392,16 @@ window.yeolmaeAdmin=function(){
       var p=prompt('처음 한 번만: 관리자 비밀번호를 정해 주세요 (6자 이상).');if(!p)return;
       var p2=prompt('확인을 위해 한 번 더 입력해 주세요.');if(p!==p2){alert('두 번 입력한 비밀번호가 달라요.');return}
       fetch(API+'/api/admin/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})})
-      .then(function(r){return r.json()}).then(function(j){if(j.ok){sessionStorage.setItem(KEY,p);alert('관리자 비밀번호를 정했어요. 이제 후기마다 삭제 버튼이 보여요.');render();location.hash='reviews'}else alert(j.error)});
+      .then(function(r){return r.json()}).then(function(j){if(j.ok){sessionStorage.setItem(KEY,p);alert('관리자 비밀번호를 정했어요. 이제 후기마다 삭제 버튼이 보여요.');render();loadVisits();location.hash='reviews'}else alert(j.error)});
     }else{
       var q=prompt('관리자 비밀번호를 입력해 주세요.');if(!q)return;
       fetch(API+'/api/admin/check',{method:'POST',headers:{'X-Admin-Key':q}}).then(function(r){return r.json()}).then(function(j){
-        if(j.ok){sessionStorage.setItem(KEY,q);render();location.hash='reviews'}else alert('비밀번호가 맞지 않아요.')});
+        if(j.ok){sessionStorage.setItem(KEY,q);render();loadVisits();location.hash='reviews'}else alert('비밀번호가 맞지 않아요.')});
     }
   }).catch(function(){alert('지금은 관리자 기능을 쓸 수 없어요.')});
 };
 if(location.hash==='#admin')yeolmaeAdmin();
-load();
+load();loadVisits();
 })();
 </script>
 <style>
