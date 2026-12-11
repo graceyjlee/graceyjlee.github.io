@@ -92,6 +92,59 @@ async function api(req, env, url) {
     return json(req, { ok: await isAdmin(env, req.headers.get("X-Admin-Key")) });
   }
 
+  // ---- 성장사례 (관리자만 올리기·삭제) ----
+  if (p === "/api/cases" && req.method === "GET") {
+    return json(req, (await env.REVIEWS.get("cases", "json")) || []);
+  }
+
+  if (p === "/api/cases" && req.method === "POST") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자 비밀번호가 맞지 않아요." }, 401);
+    let b;
+    try { b = await req.json(); } catch { return json(req, { error: "잘못된 요청이에요." }, 400); }
+    const imgs = Array.isArray(b.images) ? b.images.slice(0, 10) : [];
+    if (!imgs.length) return json(req, { error: "이미지를 1장 이상 골라 주세요." }, 400);
+    const ids = [];
+    for (const d of imgs) {
+      const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(d));
+      if (!m) return json(req, { error: "이미지 형식이 맞지 않아요." }, 400);
+      const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+      if (bin.length > 5 * 1024 * 1024) return json(req, { error: "이미지가 너무 커요." }, 400);
+      const id = crypto.randomUUID();
+      await env.REVIEWS.put("img:" + id, bin, { metadata: { type: m[1] } });
+      ids.push(id);
+    }
+    const item = {
+      id: crypto.randomUUID(),
+      title: clean(b.title, 60) || "성장 사례",
+      cls: clean(b.cls, 30),
+      note: clean(b.note, 500),
+      kind: clean(b.kind, 20),
+      images: ids,
+      date: new Date().toISOString().slice(0, 10),
+    };
+    const list = (await env.REVIEWS.get("cases", "json")) || [];
+    list.unshift(item);
+    await env.REVIEWS.put("cases", JSON.stringify(list));
+    return json(req, item, 201);
+  }
+
+  if (p.startsWith("/api/cases/") && req.method === "DELETE") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자 비밀번호가 맞지 않아요." }, 401);
+    const id = decodeURIComponent(p.slice("/api/cases/".length));
+    const list = (await env.REVIEWS.get("cases", "json")) || [];
+    const hit = list.find((c) => c.id === id);
+    if (hit) for (const im of hit.images) await env.REVIEWS.delete("img:" + im);
+    await env.REVIEWS.put("cases", JSON.stringify(list.filter((c) => c.id !== id)));
+    return json(req, { ok: true });
+  }
+
+  if (p.startsWith("/api/img/") && req.method === "GET") {
+    const id = p.slice("/api/img/".length);
+    const { value, metadata } = await env.REVIEWS.getWithMetadata("img:" + id, "arrayBuffer");
+    if (!value) return new Response("not found", { status: 404 });
+    return new Response(value, { headers: { "Content-Type": (metadata && metadata.type) || "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+  }
+
   return json(req, { error: "없는 주소예요." }, 404);
 }
 

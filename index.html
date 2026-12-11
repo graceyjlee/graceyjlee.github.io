@@ -35,7 +35,7 @@ a{color:inherit;text-decoration:none}
 <div style="max-width:1120px;margin:0 auto;padding:16px 16px 0">
 <a href="#" style="display:inline-flex;align-items:center;gap:12px"><img src="img/logo.png" alt="열매국어 로고" style="height:64px;width:auto;display:block"><span style="font-weight:900;font-size:26px;letter-spacing:-0.03em">열매국어학원</span></a>
 <nav style="display:flex;gap:28px;overflow-x:auto;padding:16px 0 14px;font-size:18px;font-weight:700;white-space:nowrap">
-<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="#programs">내신</a><a href="#programs">수능(정규)</a><a href="#winter">특강</a><a href="#reviews">후기</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
+<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="growth.html">성장사례</a><a href="#programs">내신</a><a href="#programs">수능(정규)</a><a href="#winter">특강</a><a href="#reviews">후기</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
 </nav>
 </div>
 </div>
@@ -211,6 +211,16 @@ a{color:inherit;text-decoration:none}
 <div><h3>성적향상 사례</h3><ul><li>둔촌고1 전교 120등 → 42등</li><li>3등급 → 2등급 <small>(1학기 기말 → 2학기 중간)</small></li><li>둔촌고1 1학기 1등급 → 2학기 중간 전교 7등</li><li>90.6점 <small>(과목평균 48.8점, 251명)</small></li></ul></div>
 <div><h3>상위권 사례</h3><ul><li>둔촌고1 전교 18등 · 1등급 <small>(1학기)</small></li><li>둔촌고1 1학기 1등급 · 9월 학평 81점</li><li>동북고1 97점 · 91.6점 <small>(가채점)</small></li><li>방산고1 93점 · 보성고1 90점</li></ul></div>
 </div>
+<div id="gTeaser" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:24px"></div>
+<div style="text-align:center;margin-top:22px"><a href="growth.html" style="display:inline-block;font-weight:800;padding:13px 26px;border-radius:4px;background:var(--main);color:var(--on-main)">성장사례 전체 보기 →</a></div>
+<script>
+(function(){var API=/workers\.dev$/.test(location.hostname)?'':'https://yeolmae.graceyj.workers.dev',box=document.getElementById('gTeaser');
+fetch(API+'/api/cases').then(function(r){return r.json()}).then(function(j){(Array.isArray(j)?j:[]).slice(0,4).forEach(function(c){
+var a=document.createElement('a');a.href='growth.html';a.style.cssText='display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)';
+var i=document.createElement('img');i.src=API+'/api/img/'+c.images[0];i.alt=c.title;i.loading='lazy';i.style.cssText='width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block';
+var t=document.createElement('div');t.textContent=c.title;t.style.cssText='padding:8px 10px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+a.appendChild(i);a.appendChild(t);box.appendChild(a)})}).catch(function(){})})();
+</script>
 </div>
 </section>
 <style>
