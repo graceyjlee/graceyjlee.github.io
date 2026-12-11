@@ -285,7 +285,7 @@ function render(){
     var d=el('div','rv'),top=el('div','top');
     top.appendChild(el('span','nm',r.name));
     if(r.cls)top.appendChild(el('span','cl',r.cls));
-    top.appendChild(el('span','st','★★★★★'.slice(0,r.rating)+'☆☆☆☆☆'.slice(0,5-r.rating)));
+    if(r.rating)top.appendChild(el('span','st','★★★★★'.slice(0,r.rating)+'☆☆☆☆☆'.slice(0,5-r.rating)));
     top.appendChild(el('span','dt',r.date));
     d.appendChild(top);d.appendChild(el('p','',r.text));
     if(admin()){var bar=el('div','');bar.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px';

@@ -44,8 +44,18 @@ async function api(req, env, url) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
 
   if (p === "/api/reviews" && req.method === "GET") {
-    const list = await getList(env);
-    return json(req, list.map(({ ip, ...r }) => r));
+    const list = (await getList(env)).map(({ ip, ...r }) => r);
+    const hidden = (await env.REVIEWS.get("hidden_reviews", "json")) || [];
+    const dates = (await env.REVIEWS.get("review_dates", "json")) || {};
+    let base = [];
+    try {
+      const r = await env.ASSETS.fetch(new Request(new URL("/reviews.json", req.url)));
+      if (r.ok) base = await r.json();
+    } catch {}
+    base = base.filter((r) => !hidden.includes(r.id)).map((r) => (dates[r.id] ? { ...r, date: dates[r.id] } : r));
+    const all = list.concat(base);
+    all.sort((x, y) => (y.date || "").localeCompare(x.date || ""));
+    return json(req, all);
   }
 
   if (p === "/api/reviews" && req.method === "POST") {
@@ -70,7 +80,13 @@ async function api(req, env, url) {
     if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자 비밀번호가 맞지 않아요." }, 401);
     const id = decodeURIComponent(p.slice("/api/reviews/".length));
     const list = await getList(env);
-    await env.REVIEWS.put("reviews", JSON.stringify(list.filter((r) => r.id !== id)));
+    if (list.some((r) => r.id === id)) {
+      await env.REVIEWS.put("reviews", JSON.stringify(list.filter((r) => r.id !== id)));
+    } else {
+      const hidden = (await env.REVIEWS.get("hidden_reviews", "json")) || [];
+      if (!hidden.includes(id)) hidden.push(id.slice(0, 40));
+      await env.REVIEWS.put("hidden_reviews", JSON.stringify(hidden.slice(-500)));
+    }
     return json(req, { ok: true });
   }
 
@@ -83,7 +99,12 @@ async function api(req, env, url) {
     const id = decodeURIComponent(p.slice("/api/reviews/".length));
     const list = await getList(env);
     const hit = list.find((r) => r.id === id);
-    if (!hit) return json(req, { error: "후기를 찾지 못했어요." }, 404);
+    if (!hit) {
+      const dates = (await env.REVIEWS.get("review_dates", "json")) || {};
+      dates[id.slice(0, 40)] = date;
+      await env.REVIEWS.put("review_dates", JSON.stringify(dates));
+      return json(req, { ok: true });
+    }
     hit.date = date;
     list.sort((a, c) => (a.date < c.date ? 1 : a.date > c.date ? -1 : 0));
     await env.REVIEWS.put("reviews", JSON.stringify(list));
