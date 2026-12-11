@@ -232,6 +232,34 @@ async function api(req, env, url) {
     await env.REVIEWS.put("videos", JSON.stringify(list.slice(0, 200)));
     return json(req, { ok: true });
   }
+  if (p.startsWith("/api/videos/") && req.method === "PUT") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
+    const id = decodeURIComponent(p.slice("/api/videos/".length));
+    let b;
+    try { b = await req.json(); } catch { return json(req, { error: "잘못된 요청이에요." }, 400); }
+    const title = clean(b.title, 60);
+    if (!title) return json(req, { error: "영상 제목을 적어 주세요." }, 400);
+    const cur = (await env.REVIEWS.get("videos", "json")) || [];
+    let v = cur.find((x) => x.id === id);
+    if (!v) {
+      let base = [];
+      try {
+        const r = await env.ASSETS.fetch(new Request(new URL("/videos.json", req.url)));
+        if (r.ok) base = await r.json();
+      } catch {}
+      const o = base.find((x) => x.id === id);
+      if (!o) return json(req, { error: "영상을 찾지 못했어요." }, 404);
+      v = Object.assign({}, o);
+      cur.unshift(v);
+      const hidden = (await env.REVIEWS.get("hidden_videos", "json")) || [];
+      if (!hidden.includes(id)) hidden.push(id);
+      await env.REVIEWS.put("hidden_videos", JSON.stringify(hidden));
+    }
+    v.title = title;
+    if (b.cat === "analysis" || b.cat === "seminar") v.cat = b.cat;
+    await env.REVIEWS.put("videos", JSON.stringify(cur.slice(0, 200)));
+    return json(req, { ok: true });
+  }
   if (p.startsWith("/api/videos/") && req.method === "DELETE") {
     if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
     const id = decodeURIComponent(p.slice("/api/videos/".length));
