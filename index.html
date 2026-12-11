@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>열매국어학원 | 강동구 둔촌동 국어학원 · 고등국어 중등국어 수능국어</title>
 <meta name="description" content="강동구 둔촌동 한산중 앞 국어 전문 학원. 둔촌고·동북고 내신, 예비고1, 수능 국어. 상담 02-474-3773">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 <link rel="canonical" href="https://yeolmae.graceyj.workers.dev/">
 <meta name="google-site-verification" content="nKbEsztaPR1Nhx21f0bqSyx2GBToNVOzG2I0TNjd4UA">
 <meta name="naver-site-verification" content="ebbc45e7972519d7a587e93f14646f5493dd8afa">
@@ -271,5 +273,43 @@ a{color:inherit;text-decoration:none}
 <p style="margin-top:14px">© 2026 열매국어학원</p>
 </div>
 </footer>
+<div id="pop" role="dialog" aria-modal="true" aria-label="예비고1반 개강 안내" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(10,16,30,.6);align-items:center;justify-content:center;padding:16px">
+<div style="background:#fff;color:#16223b;width:100%;max-width:420px;max-height:92vh;overflow:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)">
+<div style="background:#13213d;color:#fff;padding:26px 24px 22px;border-radius:16px 16px 0 0;text-align:center">
+<img src="img/logo.png" alt="열매국어" style="height:52px;width:auto;background:#fff;border-radius:8px;padding:4px 8px">
+<p style="margin:14px 0 4px;color:#e2bd78;font-weight:800;letter-spacing:.08em;font-size:13px">열매국어학원 강동관</p>
+<h2 style="margin:0;font-size:30px;letter-spacing:-0.03em;line-height:1.25">예비고1반<br><span style="color:#e2bd78">전격 개강</span></h2>
+<p style="margin:10px 0 0;font-size:15px;color:#c9d2e3">일요일 오후 2시 · 이영준 원장 직강</p>
+</div>
+<div style="padding:20px 24px 8px">
+<p style="margin:0 0 10px;font-weight:800;font-size:15px">국어만 가르치는 국어 전문 학원</p>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:#3c4760">
+<li>학교 기출·수업 필기를 분석한 <b>학교별 자체교재</b></li>
+<li>강약점·오답원인 분석으로 <b>학생별 개별보완</b></li>
+<li>시험 전 <b>동형 모의고사 4~5회</b></li>
+<li><b>분석지·자체 성적표 매주</b> 학부모님께 발송</li>
+<li>둔촌고 누적 최다 수강생 · 전교 1등 다수 배출</li>
+</ul>
+</div>
+<div style="padding:14px 24px 6px;display:grid;gap:8px">
+<a href="tel:02-474-3773" style="display:block;text-align:center;background:#e2bd78;color:#13213d;font-weight:900;padding:13px;border-radius:8px;font-size:16px">상담 신청 02-474-3773</a>
+<a href="sms:010-5581-5686" style="display:block;text-align:center;border:1px solid #13213d;color:#13213d;font-weight:800;padding:12px;border-radius:8px;font-size:15px">문자 상담 010-5581-5686</a>
+</div>
+<div style="display:flex;justify-content:space-between;padding:12px 24px 18px;font-size:13px;color:#5f6b80">
+<button type="button" id="popToday" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 0">오늘 하루 보지 않기</button>
+<button type="button" id="popClose" style="background:none;border:0;color:#13213d;font:inherit;font-weight:800;cursor:pointer;padding:6px 0">닫기 ✕</button>
+</div>
+</div>
+</div>
+<script>
+(function(){var p=document.getElementById('pop'),k='yeolmaePopHide',t=new Date().toISOString().slice(0,10);
+try{if(localStorage.getItem(k)===t)return}catch(e){}
+p.style.display='flex';
+function c(){p.style.display='none'}
+document.getElementById('popClose').onclick=c;
+p.onclick=function(e){if(e.target===p)c()};
+document.getElementById('popToday').onclick=function(){try{localStorage.setItem(k,t)}catch(e){}c()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});})();
+</script>
 </body>
 </html>
