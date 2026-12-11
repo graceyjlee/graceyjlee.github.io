@@ -207,7 +207,16 @@ async function api(req, env, url) {
 
   // ---- 영상 (설명회 / 시험 분석) ----
   if (p === "/api/videos" && req.method === "GET") {
-    return json(req, (await env.REVIEWS.get("videos", "json")) || []);
+    const mine = (await env.REVIEWS.get("videos", "json")) || [];
+    const hidden = (await env.REVIEWS.get("hidden_videos", "json")) || [];
+    let base = [];
+    try {
+      const r = await env.ASSETS.fetch(new Request(new URL("/videos.json", req.url)));
+      if (r.ok) base = await r.json();
+    } catch {}
+    const all = mine.concat(base.filter((v) => !hidden.includes(v.id)));
+    all.sort((x, y) => (y.date || "").localeCompare(x.date || ""));
+    return json(req, all);
   }
   if (p === "/api/videos" && req.method === "POST") {
     if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
@@ -226,8 +235,14 @@ async function api(req, env, url) {
   if (p.startsWith("/api/videos/") && req.method === "DELETE") {
     if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
     const id = decodeURIComponent(p.slice("/api/videos/".length));
-    const list = ((await env.REVIEWS.get("videos", "json")) || []).filter((v) => v.id !== id);
-    await env.REVIEWS.put("videos", JSON.stringify(list));
+    const cur = (await env.REVIEWS.get("videos", "json")) || [];
+    if (cur.some((v) => v.id === id)) {
+      await env.REVIEWS.put("videos", JSON.stringify(cur.filter((v) => v.id !== id)));
+    } else {
+      const hidden = (await env.REVIEWS.get("hidden_videos", "json")) || [];
+      if (!hidden.includes(id)) hidden.push(id);
+      await env.REVIEWS.put("hidden_videos", JSON.stringify(hidden));
+    }
     return json(req, { ok: true });
   }
 
