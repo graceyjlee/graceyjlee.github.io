@@ -217,7 +217,7 @@ a{color:inherit;text-decoration:none}
 (function(){var API=/workers\.dev$/.test(location.hostname)?'':'https://yeolmae.graceyj.workers.dev',box=document.getElementById('gTeaser');
 fetch(API+'/api/cases').then(function(r){return r.json()}).then(function(j){(Array.isArray(j)?j:[]).slice(0,4).forEach(function(c){
 var a=document.createElement('a');a.href='growth.html';a.style.cssText='display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)';
-var i=document.createElement('img');i.src=API+'/api/img/'+c.images[0];i.alt=c.title;i.loading='lazy';i.style.cssText='width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block';
+var i=document.createElement('img');var f=c.images[0];i.src=f&&f.src?f.src:API+'/api/img/'+(f&&f.id?f.id:f);i.alt=c.title;i.loading='lazy';i.style.cssText='width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block';
 var t=document.createElement('div');t.textContent=c.title;t.style.cssText='padding:8px 10px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
 a.appendChild(i);a.appendChild(t);box.appendChild(a)})}).catch(function(){})})();
 </script>

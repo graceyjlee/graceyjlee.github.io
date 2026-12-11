@@ -110,7 +110,16 @@ async function api(req, env, url) {
 
   // ---- 성장사례 (관리자만 올리기·삭제) ----
   if (p === "/api/cases" && req.method === "GET") {
-    return json(req, (await env.REVIEWS.get("cases", "json")) || []);
+    const mine = (await env.REVIEWS.get("cases", "json")) || [];
+    const hidden = (await env.REVIEWS.get("hidden_cases", "json")) || [];
+    let base = [];
+    try {
+      const r = await env.ASSETS.fetch(new Request(new URL("/cases.json", req.url)));
+      if (r.ok) base = await r.json();
+    } catch {}
+    const all = mine.concat(base.filter((c) => !hidden.includes(c.id)));
+    all.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    return json(req, all);
   }
 
   if (p === "/api/cases" && req.method === "POST") {
@@ -149,8 +158,14 @@ async function api(req, env, url) {
     const id = decodeURIComponent(p.slice("/api/cases/".length));
     const list = (await env.REVIEWS.get("cases", "json")) || [];
     const hit = list.find((c) => c.id === id);
-    if (hit) for (const im of hit.images) await env.REVIEWS.delete("img:" + im);
-    await env.REVIEWS.put("cases", JSON.stringify(list.filter((c) => c.id !== id)));
+    if (hit) {
+      for (const im of hit.images) await env.REVIEWS.delete("img:" + im);
+      await env.REVIEWS.put("cases", JSON.stringify(list.filter((c) => c.id !== id)));
+    } else {
+      const hidden = (await env.REVIEWS.get("hidden_cases", "json")) || [];
+      if (!hidden.includes(id)) hidden.push(id.slice(0, 40));
+      await env.REVIEWS.put("hidden_cases", JSON.stringify(hidden.slice(-500)));
+    }
     return json(req, { ok: true });
   }
 
