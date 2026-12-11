@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://graceyjlee.github.io/sitemap.xml
+Sitemap: https://yeolmae.graceyj.workers.dev/sitemap.xml
