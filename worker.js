@@ -61,6 +61,14 @@ async function countVisit(req, env) {
   } catch {}
 }
 
+async function ntfy(env, title, message) {
+  try {
+    const topic = await env.REVIEWS.get("ntfy_topic");
+    if (!topic) return;
+    await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic, title, message, priority: 4, tags: ["cherries"], click: "https://yeolmae.graceyj.workers.dev/#admin" }) });
+  } catch {}
+}
+
 async function api(req, env, url) {
   const p = url.pathname;
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
@@ -165,6 +173,7 @@ async function api(req, env, url) {
     const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
     list.unshift({ id: crypto.randomUUID().slice(0, 8), date: now, name, phone, school: clean(b.school, 20), grade: clean(b.grade, 20), text: clean(b.text, 500) });
     await env.REVIEWS.put("consults", JSON.stringify(list.slice(0, 500)));
+    await ntfy(env, "새 상담 신청", "홈페이지에 상담 신청이 들어왔어요. 관리자 화면에서 확인해 주세요.");
     return json(req, { ok: true });
   }
   if (p === "/api/admin/consults" && req.method === "GET") {
@@ -177,6 +186,23 @@ async function api(req, env, url) {
     const list = ((await env.REVIEWS.get("consults", "json")) || []).filter((c) => c.id !== id);
     await env.REVIEWS.put("consults", JSON.stringify(list));
     return json(req, { ok: true });
+  }
+
+  if (p === "/api/admin/notify") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
+    if (req.method === "GET") return json(req, { topic: (await env.REVIEWS.get("ntfy_topic")) || "" });
+    if (req.method === "POST") {
+      let b = {};
+      try { b = await req.json(); } catch {}
+      if (b.action === "enable") {
+        const r = crypto.getRandomValues(new Uint8Array(9));
+        const topic = "yeolmae-" + Array.from(r, (x) => x.toString(16).padStart(2, "0")).join("");
+        await env.REVIEWS.put("ntfy_topic", topic);
+        return json(req, { topic });
+      }
+      if (b.action === "off") { await env.REVIEWS.delete("ntfy_topic"); return json(req, { topic: "" }); }
+      if (b.action === "test") { await ntfy(env, "테스트 알림", "열매국어학원 홈페이지 알림이 잘 연결됐어요."); return json(req, { ok: true }); }
+    }
   }
 
   if (p === "/api/admin/visits" && req.method === "GET") {
