@@ -35,7 +35,7 @@ a{color:inherit;text-decoration:none}
 <div style="max-width:1120px;margin:0 auto;padding:16px 16px 0">
 <a href="#" style="display:inline-flex;align-items:center;gap:12px"><img src="img/logo.png" alt="열매국어 로고" style="height:64px;width:auto;display:block"><span style="font-weight:900;font-size:26px;letter-spacing:-0.03em">열매국어학원</span></a>
 <nav style="display:flex;gap:28px;overflow-x:auto;padding:16px 0 14px;font-size:18px;font-weight:700;white-space:nowrap">
-<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="#programs">내신</a><a href="#programs">수능(정규)</a><a href="#winter">특강</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
+<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="#programs">내신</a><a href="#programs">수능(정규)</a><a href="#winter">특강</a><a href="#reviews">후기</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
 </nav>
 </div>
 </div>
@@ -214,6 +214,114 @@ a{color:inherit;text-decoration:none}
 </div>
 </section>
 <style>
+.rv-wrap{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:24px;align-items:start}
+.rv-list{display:grid;gap:14px}
+.rv{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--bg);position:relative}
+.rv .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}
+.rv .nm{font-weight:800;color:var(--ink)}
+.rv .cl{color:var(--accent);font-weight:700}
+.rv .st{color:var(--accent);letter-spacing:1px}
+.rv .dt{color:var(--muted);margin-left:auto;font-size:13px}
+.rv p{margin:0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.rv .del{margin-top:10px;background:none;border:1px solid #c0392b;color:#c0392b;border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer}
+.rv-empty{color:var(--muted);font-size:15px;padding:18px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+.rv-form{border:1px solid var(--line);border-radius:10px;padding:22px;background:var(--bg)}
+.rv-form h3{margin:0 0 14px;font-size:18px}
+.rv-form label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+.rv-form input,.rv-form select,.rv-form textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+.rv-form textarea{min-height:130px;resize:vertical}
+.rv-form .hp{position:absolute;left:-9999px}
+.rv-form button{margin-top:16px;width:100%;background:var(--main);color:var(--on-main);border:0;border-radius:6px;padding:13px;font-size:16px;font-weight:800;cursor:pointer}
+.rv-msg{margin-top:10px;font-size:14px;min-height:1.2em}
+.rv-more{margin-top:4px;background:none;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;cursor:pointer;color:var(--ink)}
+.rv-admin{display:none;margin-bottom:12px;font-size:14px;color:var(--accent);font-weight:700}
+</style>
+<section id="reviews">
+<div class="wrap">
+<div class="sec-head"><h2>수강 후기</h2><span>학생·학부모님이 직접 남긴 이야기</span></div>
+<div class="rv-wrap">
+<div>
+<div class="rv-admin" id="rvAdmin">관리자 모드 · 후기마다 삭제 버튼이 보여요 <button type="button" class="rv-more" id="rvLogout" style="padding:4px 10px;margin-left:6px">나가기</button></div>
+<div class="rv-list" id="rvList"><div class="rv-empty">후기를 불러오는 중이에요…</div></div>
+</div>
+<form class="rv-form" id="rvForm" autocomplete="off">
+<h3>후기 남기기</h3>
+<label for="rvName">이름 (닉네임 가능)</label>
+<input id="rvName" maxlength="20" required placeholder="예: 둔촌고 김○○ 학부모">
+<label for="rvCls">수강한 반</label>
+<select id="rvCls"><option value="">선택 안 함</option><option>둔촌고 내신반</option><option>동북고 내신반</option><option>보성고 내신반</option><option>예비고1반</option><option>고3 수능국어반</option><option>중등반</option><option>겨울방학 특강</option></select>
+<label for="rvRate">만족도</label>
+<select id="rvRate"><option value="5">★★★★★ 매우 만족</option><option value="4">★★★★ 만족</option><option value="3">★★★ 보통</option><option value="2">★★ 아쉬움</option><option value="1">★ 불만족</option></select>
+<label for="rvText">후기</label>
+<textarea id="rvText" maxlength="1000" required placeholder="수업, 선생님, 성적 변화 등 자유롭게 적어 주세요."></textarea>
+<input class="hp" id="rvWeb" tabindex="-1" aria-hidden="true">
+<button type="submit">후기 올리기</button>
+<div class="rv-msg" id="rvMsg"></div>
+</form>
+</div>
+</div>
+</section>
+<script>
+(function(){
+var API=/workers\.dev$/.test(location.hostname)?'':'https://yeolmae.graceyj.workers.dev';
+var list=document.getElementById('rvList'),msg=document.getElementById('rvMsg'),adminBar=document.getElementById('rvAdmin');
+var KEY='yeolmaeAdminKey',shown=6,data=[];
+function admin(){return sessionStorage.getItem(KEY)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function render(){
+  list.innerHTML='';adminBar.style.display=admin()?'block':'none';
+  if(!data.length){list.appendChild(el('div','rv-empty','아직 후기가 없어요. 첫 후기를 남겨 주세요.'));return}
+  data.slice(0,shown).forEach(function(r){
+    var d=el('div','rv'),top=el('div','top');
+    top.appendChild(el('span','nm',r.name));
+    if(r.cls)top.appendChild(el('span','cl',r.cls));
+    top.appendChild(el('span','st','★★★★★'.slice(0,r.rating)+'☆☆☆☆☆'.slice(0,5-r.rating)));
+    top.appendChild(el('span','dt',r.date));
+    d.appendChild(top);d.appendChild(el('p','',r.text));
+    if(admin()){var b=el('button','del','삭제');b.type='button';b.onclick=function(){del(r.id)};d.appendChild(b)}
+    list.appendChild(d);
+  });
+  if(data.length>shown){var m=el('button','rv-more','후기 더 보기 ('+(data.length-shown)+'개)');m.type='button';m.onclick=function(){shown+=6;render()};list.appendChild(m)}
+}
+function load(){
+  fetch(API+'/api/reviews').then(function(r){return r.json()}).then(function(j){data=Array.isArray(j)?j:[];render()})
+  .catch(function(){list.innerHTML='';list.appendChild(el('div','rv-empty','후기를 불러오지 못했어요. 잠시 후 다시 열어 주세요.'))});
+}
+function del(id){
+  if(!confirm('이 후기를 삭제할까요?'))return;
+  fetch(API+'/api/reviews/'+encodeURIComponent(id),{method:'DELETE',headers:{'X-Admin-Key':admin()}})
+  .then(function(r){if(r.status===401){sessionStorage.removeItem(KEY);alert('관리자 비밀번호가 맞지 않아요.')}load()});
+}
+document.getElementById('rvForm').onsubmit=function(e){
+  e.preventDefault();msg.style.color='var(--muted)';msg.textContent='올리는 중이에요…';
+  fetch(API+'/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    name:document.getElementById('rvName').value,cls:document.getElementById('rvCls').value,
+    rating:document.getElementById('rvRate').value,text:document.getElementById('rvText').value,website:document.getElementById('rvWeb').value})})
+  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+  .then(function(x){if(!x.ok){msg.style.color='#c0392b';msg.textContent=x.j.error||'올리지 못했어요.';return}
+    msg.style.color='var(--accent)';msg.textContent='후기가 올라갔어요. 감사합니다!';document.getElementById('rvText').value='';load()})
+  .catch(function(){msg.style.color='#c0392b';msg.textContent='올리지 못했어요. 잠시 후 다시 시도해 주세요.'});
+};
+document.getElementById('rvLogout').onclick=function(){sessionStorage.removeItem(KEY);render()};
+window.yeolmaeAdmin=function(){
+  fetch(API+'/api/admin/status').then(function(r){return r.json()}).then(function(s){
+    if(!s.setup){
+      var p=prompt('처음 한 번만: 관리자 비밀번호를 정해 주세요 (6자 이상).');if(!p)return;
+      var p2=prompt('확인을 위해 한 번 더 입력해 주세요.');if(p!==p2){alert('두 번 입력한 비밀번호가 달라요.');return}
+      fetch(API+'/api/admin/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})})
+      .then(function(r){return r.json()}).then(function(j){if(j.ok){sessionStorage.setItem(KEY,p);alert('관리자 비밀번호를 정했어요. 이제 후기마다 삭제 버튼이 보여요.');render();location.hash='reviews'}else alert(j.error)});
+    }else{
+      var q=prompt('관리자 비밀번호를 입력해 주세요.');if(!q)return;
+      fetch(API+'/api/admin/check',{method:'POST',headers:{'X-Admin-Key':q}}).then(function(r){return r.json()}).then(function(j){
+        if(j.ok){sessionStorage.setItem(KEY,q);render();location.hash='reviews'}else alert('비밀번호가 맞지 않아요.')});
+    }
+  }).catch(function(){alert('지금은 관리자 기능을 쓸 수 없어요.')});
+};
+if(location.hash==='#admin')yeolmaeAdmin();
+load();
+})();
+</script>
+<style>
 .winter{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:24px;align-items:start}
 .winter img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
 </style>
@@ -330,7 +438,7 @@ a{color:inherit;text-decoration:none}
 <p>대표자 이영준 · 대표번호 02-474-3773</p>
 <p>서울시 강동구 둔촌동 163번지 2층</p>
 <p>사업자등록번호 107-93-01490 · 학원등록번호 제3363호</p>
-<p style="margin-top:14px">© 2026 열매국어학원</p>
+<p style="margin-top:14px">© 2026 열매국어학원 · <a href="#admin" onclick="yeolmaeAdmin();return false" style="color:inherit;opacity:.6">관리자</a></p>
 </div>
 </footer>
 <div id="pop" role="dialog" aria-modal="true" aria-label="예비고1반 개강 안내" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(10,16,30,.6);align-items:center;justify-content:center;padding:16px">

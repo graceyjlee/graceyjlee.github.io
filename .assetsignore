@@ -3,3 +3,4 @@ wrangler.jsonc
 .assetsignore
 scripts
 .github
+worker.js

@@ -1,0 +1,104 @@
+// 열매국어학원 수강 후기 API (Cloudflare Workers + KV)
+const ORIGINS = ["https://yeolmae.graceyj.workers.dev", "https://graceyjlee.github.io"];
+const enc = new TextEncoder();
+
+function cors(req) {
+  const o = req.headers.get("Origin");
+  const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+  if (o && ORIGINS.includes(o)) {
+    h["Access-Control-Allow-Origin"] = o;
+    h["Access-Control-Allow-Methods"] = "GET,POST,DELETE,OPTIONS";
+    h["Access-Control-Allow-Headers"] = "Content-Type,X-Admin-Key";
+  }
+  return h;
+}
+const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: cors(req) });
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+
+async function hashPw(pw, saltB64) {
+  const salt = saltB64 ? Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0)) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256);
+  return { salt: b64(salt), hash: b64(bits) };
+}
+function same(a, b) {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+async function isAdmin(env, pw) {
+  if (!pw) return false;
+  const rec = await env.REVIEWS.get("admin", "json");
+  if (!rec) return false;
+  const { hash } = await hashPw(pw, rec.salt);
+  return same(hash, rec.hash);
+}
+async function getList(env) {
+  return (await env.REVIEWS.get("reviews", "json")) || [];
+}
+const clean = (s, n) => String(s || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, n);
+
+async function api(req, env, url) {
+  const p = url.pathname;
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
+
+  if (p === "/api/reviews" && req.method === "GET") {
+    const list = await getList(env);
+    return json(req, list.map(({ ip, ...r }) => r));
+  }
+
+  if (p === "/api/reviews" && req.method === "POST") {
+    let b;
+    try { b = await req.json(); } catch { return json(req, { error: "잘못된 요청이에요." }, 400); }
+    if (b.website) return json(req, { ok: true }); // 스팸 봇 함정
+    const name = clean(b.name, 20), cls = clean(b.cls, 30), text = clean(b.text, 1000);
+    const rating = Math.min(5, Math.max(1, parseInt(b.rating, 10) || 5));
+    if (!name || text.length < 5) return json(req, { error: "이름과 후기(5자 이상)를 입력해 주세요." }, 400);
+    const ip = req.headers.get("CF-Connecting-IP") || "?";
+    const rl = "rl:" + ip;
+    if (await env.REVIEWS.get(rl)) return json(req, { error: "잠시 후 다시 올려 주세요." }, 429);
+    await env.REVIEWS.put(rl, "1", { expirationTtl: 60 });
+    const list = await getList(env);
+    const item = { id: crypto.randomUUID(), name, cls, text, rating, date: new Date().toISOString().slice(0, 10) };
+    list.unshift(item);
+    await env.REVIEWS.put("reviews", JSON.stringify(list.slice(0, 500)));
+    return json(req, item, 201);
+  }
+
+  if (p.startsWith("/api/reviews/") && req.method === "DELETE") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자 비밀번호가 맞지 않아요." }, 401);
+    const id = decodeURIComponent(p.slice("/api/reviews/".length));
+    const list = await getList(env);
+    await env.REVIEWS.put("reviews", JSON.stringify(list.filter((r) => r.id !== id)));
+    return json(req, { ok: true });
+  }
+
+  if (p === "/api/admin/status" && req.method === "GET") {
+    return json(req, { setup: !!(await env.REVIEWS.get("admin")) });
+  }
+
+  if (p === "/api/admin/setup" && req.method === "POST") {
+    if (await env.REVIEWS.get("admin")) return json(req, { error: "이미 비밀번호가 정해져 있어요." }, 409);
+    let b;
+    try { b = await req.json(); } catch { return json(req, { error: "잘못된 요청이에요." }, 400); }
+    const pw = String(b.password || "");
+    if (pw.length < 6) return json(req, { error: "비밀번호는 6자 이상으로 정해 주세요." }, 400);
+    await env.REVIEWS.put("admin", JSON.stringify(await hashPw(pw)));
+    return json(req, { ok: true });
+  }
+
+  if (p === "/api/admin/check" && req.method === "POST") {
+    return json(req, { ok: await isAdmin(env, req.headers.get("X-Admin-Key")) });
+  }
+
+  return json(req, { error: "없는 주소예요." }, 404);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname.startsWith("/api/")) return api(req, env, url);
+    return env.ASSETS.fetch(req);
+  },
+};
