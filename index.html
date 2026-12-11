@@ -101,6 +101,7 @@ a{color:inherit;text-decoration:none}
 .notice .badge.gray{background:var(--main)}
 .notice .t{flex:1;min-width:0}
 </style>
+<section id="admin" style="display:none;background:#fff8ec;border-bottom:2px solid var(--accent)"><div class="wrap" style="padding-top:28px;padding-bottom:28px"><div class="sec-head"><h2>관리자 화면</h2><span>관리자에게만 보여요</span></div><div id="rvNotify" style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:400"></div><div id="rvConsults" style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:400"></div><div id="rvVisits" style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:400"></div></div></section>
 <section id="notice">
 <div class="wrap">
 <div class="sec-head"><h2>공지사항</h2><a href="https://blog.naver.com/bluewalk7101" target="_blank" rel="noopener" style="font-size:13px;color:var(--accent);font-weight:700">블로그 전체 보기 ↗</a></div>
@@ -362,7 +363,7 @@ window.ymVideos=draw;sec.style.display='none';load();
 <div class="sec-head"><h2>수강 후기</h2><span>학생·학부모님이 직접 남긴 이야기</span></div>
 <div class="rv-wrap">
 <div>
-<div class="rv-admin" id="rvAdmin">관리자 모드 · 후기마다 삭제 버튼이 보여요 <button type="button" class="rv-more" id="rvLogout" style="padding:4px 10px;margin-left:6px">나가기</button><div id="rvNotify" style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:400"></div><div id="rvConsults" style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:400"></div><div id="rvVisits" style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:400"></div></div>
+<div class="rv-admin" id="rvAdmin">관리자 모드 · 후기마다 삭제 버튼이 보여요 · <a href="#admin" style="color:inherit;text-decoration:underline">관리자 화면 (알림·상담·방문자)</a> <button type="button" class="rv-more" id="rvLogout" style="padding:4px 10px;margin-left:6px">나가기</button></div>
 <div class="rv-list" id="rvList"><div class="rv-empty">후기를 불러오는 중이에요…</div></div>
 </div>
 <form class="rv-form" id="rvForm" autocomplete="off">
@@ -435,7 +436,7 @@ function loadVisits(){
   }).catch(function(){box.textContent='방문자 수를 불러오지 못했어요.'});
 }
 function render(){
-  list.innerHTML='';adminBar.style.display=admin()?'block':'none';
+  list.innerHTML='';adminBar.style.display=admin()?'block':'none';var ad=document.getElementById('admin');if(ad)ad.style.display=admin()?'block':'none';
   if(!data.length){list.appendChild(el('div','rv-empty','아직 후기가 없어요. 첫 후기를 남겨 주세요.'));return}
   data.slice(0,shown).forEach(function(r){
     var d=el('div','rv'),top=el('div','top');
@@ -479,16 +480,17 @@ document.getElementById('rvForm').onsubmit=function(e){
 };
 document.getElementById('rvLogout').onclick=function(){sessionStorage.removeItem(KEY);render();window.ymVideos&&ymVideos()};
 window.yeolmaeAdmin=function(){
+  if(admin()){render();var ad=document.getElementById('admin');if(ad)ad.scrollIntoView({behavior:'smooth'});return}
   fetch(API+'/api/admin/status').then(function(r){return r.json()}).then(function(s){
     if(!s.setup){
       var p=prompt('처음 한 번만: 관리자 비밀번호를 정해 주세요 (6자 이상).');if(!p)return;
       var p2=prompt('확인을 위해 한 번 더 입력해 주세요.');if(p!==p2){alert('두 번 입력한 비밀번호가 달라요.');return}
       fetch(API+'/api/admin/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})})
-      .then(function(r){return r.json()}).then(function(j){if(j.ok){sessionStorage.setItem(KEY,p);window.ymVideos&&ymVideos();alert('관리자 비밀번호를 정했어요. 이제 후기마다 삭제 버튼이 보여요.');render();loadVisits();loadConsults();loadNotify();location.hash='reviews'}else alert(j.error)});
+      .then(function(r){return r.json()}).then(function(j){if(j.ok){sessionStorage.setItem(KEY,p);window.ymVideos&&ymVideos();alert('관리자 비밀번호를 정했어요. 이제 후기마다 삭제 버튼이 보여요.');render();loadVisits();loadConsults();loadNotify();location.hash='admin'}else alert(j.error)});
     }else{
       var q=prompt('관리자 비밀번호를 입력해 주세요.');if(!q)return;
       fetch(API+'/api/admin/check',{method:'POST',headers:{'X-Admin-Key':q}}).then(function(r){return r.json()}).then(function(j){
-        if(j.ok){sessionStorage.setItem(KEY,q);window.ymVideos&&ymVideos();render();loadVisits();loadConsults();loadNotify();location.hash='reviews'}else alert('비밀번호가 맞지 않아요.')});
+        if(j.ok){sessionStorage.setItem(KEY,q);window.ymVideos&&ymVideos();render();loadVisits();loadConsults();loadNotify();location.hash='admin'}else alert('비밀번호가 맞지 않아요.')});
     }
   }).catch(function(){alert('지금은 관리자 기능을 쓸 수 없어요.')});
 };
