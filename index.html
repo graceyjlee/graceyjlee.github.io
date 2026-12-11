@@ -35,7 +35,7 @@ a{color:inherit;text-decoration:none}
 <div style="max-width:1120px;margin:0 auto;padding:16px 16px 0">
 <a href="#" style="display:inline-flex;align-items:center;gap:12px"><img src="img/logo.png" alt="열매국어 로고" style="height:64px;width:auto;display:block"><span style="font-weight:900;font-size:26px;letter-spacing:-0.03em">열매국어학원</span></a>
 <nav style="display:flex;gap:28px;overflow-x:auto;padding:16px 0 14px;font-size:18px;font-weight:700;white-space:nowrap">
-<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#programs">내신</a><a href="#programs">수능(정규)</a><a href="#winter">특강</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
+<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="#programs">내신</a><a href="#programs">수능(정규)</a><a href="#winter">특강</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
 </nav>
 </div>
 </div>
@@ -134,6 +134,66 @@ a{color:inherit;text-decoration:none}
 <div><b>03</b><h3>시험 전 동형 모의고사 4~5회</h3><p>실전감각과 준비정도를 점검하고, 부족한 부분을 시험 전에 찾아내 케어합니다.</p></div>
 <div><b>04</b><h3>분석지·성적표 매주 발송</h3><p>꼼꼼한 분석지와 학원 자체 성적표를 매주 학부모님께 보내드립니다.</p></div>
 </div>
+</div>
+</section>
+<style>
+.sys-intro{color:var(--muted);font-size:16px;margin:8px 0 0}
+.sys-flow{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 8px}
+.sys-flow span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;color:var(--ink)}
+.sys-flow i{font-style:normal;color:var(--accent);align-self:center;font-weight:900}
+.sys-row{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:center;margin-top:44px}
+.sys-row img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(19,33,61,.10)}
+.sys-row .tag{display:inline-block;color:var(--accent);font-size:13px;font-weight:800;letter-spacing:.08em;margin-bottom:6px}
+.sys-row h3{margin:0 0 10px;font-size:22px;color:var(--ink)}
+.sys-row p{margin:0 0 10px;color:var(--muted);font-size:15px;line-height:1.7}
+.sys-row ul{margin:0;padding-left:18px;font-size:15px}
+.sys-row li{margin:5px 0}
+.sys-ph{aspect-ratio:4/3;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--soft);font-size:15px}
+.sys-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:20px}
+.sys-cards img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
+@media (max-width:640px){.sys-row{gap:16px;margin-top:32px}}
+</style>
+<section id="system">
+<div class="wrap">
+<div class="sec-head"><h2>열매웍스 학생 관리 시스템</h2><span>YEOLMAE WORKS</span></div>
+<p class="sys-intro">열매국어가 직접 만든 관리 시스템 ‘열매웍스’로 시험, 어휘, 매주 수업까지 학생 한 명 한 명을 기록하고 분석합니다.</p>
+<div class="sys-flow"><span>동형 모의고사·어휘테스트</span><i>→</i><span>채점·영역별 분석</span><i>→</i><span>리포트·주간 보고서 발송</span><i>→</i><span>약점 개별 보완</span></div>
+
+<div class="sys-row">
+<img src="img/sys_mock.jpg" alt="열매국어 모의고사 분석 리포트 - 영역별 강약 분석과 오답 문항 확인" loading="lazy">
+<div><span class="tag">01 · 동형 모의고사 분석</span><h3>시험 전 4~5회, 문항 하나까지 분석합니다</h3>
+<p>학교 시험과 같은 형식의 동형 모의고사를 보고, 열매웍스가 바로 분석 리포트를 만듭니다.</p>
+<ul><li>대분류·세부 출제범위별 정답률 그래프</li><li>틀린 문항과 반 평균 정답률 비교</li><li>시험 전까지 보완할 영역을 콕 집어 안내</li></ul></div>
+</div>
+
+<div class="sys-row">
+<div class="sys-ph">[어휘테스트 화면 사진]</div>
+<div><span class="tag">02 · 어휘테스트</span><h3>매 수업 어휘테스트로 기본기를 쌓습니다</h3>
+<p>국어 실력의 바탕이 되는 어휘를 수업마다 테스트하고, 점수와 오답을 열매웍스에 기록합니다.</p>
+<ul><li>수업마다 어휘 테스트 진행</li><li>점수와 틀린 어휘를 열매웍스에 기록</li><li>결과를 주간 보고서로 함께 안내</li></ul></div>
+</div>
+
+<div class="sys-row">
+<img src="img/sys_weekly.jpg" alt="열매국어 주간 보고서 - 이번 주 성장 기록, 수업·숙제, 다음 주 예고, 선생님 피드백" loading="lazy">
+<div><span class="tag">03 · 매주 보고서·피드백</span><h3>매주 학부모님께 주간 보고서를 보내드립니다</h3>
+<p>담당 선생님이 한 주 동안의 수업 내용과 학생의 상태를 정리해 매주 발송합니다.</p>
+<ul><li>이번 주 성장 기록(수업 참여도, 숙제, 테스트 점수)</li><li>이번 주 수업·숙제와 다음 주 예고</li><li>담당 선생님의 개별 피드백</li></ul></div>
+</div>
+
+<div class="sys-row" style="align-items:start">
+<div><span class="tag">04 · 학생관리카드</span><h3>학생 한 명마다 6쪽 분석지를 만듭니다</h3>
+<p>현위치, 강약점, 오답원인, 국어학습성향을 한 장 한 장 기록해 담당 강사가 끝까지 책임집니다.</p>
+<ul><li>한 줄 진단과 학생 기본정보</li><li>성적 추이 그래프와 영역별 분석</li><li>학습 성향과 맞춤 보완 계획</li></ul></div>
+<div class="sys-cards">
+<img src="img/sys_card1.jpg" alt="열매국어 학생관리카드 1쪽" loading="lazy">
+<img src="img/sys_card2.jpg" alt="열매국어 학생관리카드 2쪽" loading="lazy">
+<img src="img/sys_card3.jpg" alt="열매국어 학생관리카드 3쪽" loading="lazy">
+<img src="img/sys_card4.jpg" alt="열매국어 학생관리카드 4쪽" loading="lazy">
+<img src="img/sys_card5.jpg" alt="열매국어 학생관리카드 5쪽" loading="lazy">
+<img src="img/sys_card6.jpg" alt="열매국어 학생관리카드 6쪽" loading="lazy">
+</div>
+</div>
+<p style="color:var(--muted);font-size:13px;margin-top:20px">※ 실제 자료이며, 학생 개인정보는 가렸습니다.</p>
 </div>
 </section>
 <style>
