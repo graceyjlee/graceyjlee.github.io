@@ -7,7 +7,7 @@ function cors(req) {
   const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
   if (o && ORIGINS.includes(o)) {
     h["Access-Control-Allow-Origin"] = o;
-    h["Access-Control-Allow-Methods"] = "GET,POST,DELETE,OPTIONS";
+    h["Access-Control-Allow-Methods"] = "GET,POST,PATCH,DELETE,OPTIONS";
     h["Access-Control-Allow-Headers"] = "Content-Type,X-Admin-Key";
   }
   return h;
@@ -71,6 +71,22 @@ async function api(req, env, url) {
     const id = decodeURIComponent(p.slice("/api/reviews/".length));
     const list = await getList(env);
     await env.REVIEWS.put("reviews", JSON.stringify(list.filter((r) => r.id !== id)));
+    return json(req, { ok: true });
+  }
+
+  if (p.startsWith("/api/reviews/") && req.method === "PATCH") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자 비밀번호가 맞지 않아요." }, 401);
+    let b;
+    try { b = await req.json(); } catch { return json(req, { error: "잘못된 요청이에요." }, 400); }
+    const date = String(b.date || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) return json(req, { error: "날짜 형식이 맞지 않아요." }, 400);
+    const id = decodeURIComponent(p.slice("/api/reviews/".length));
+    const list = await getList(env);
+    const hit = list.find((r) => r.id === id);
+    if (!hit) return json(req, { error: "후기를 찾지 못했어요." }, 404);
+    hit.date = date;
+    list.sort((a, c) => (a.date < c.date ? 1 : a.date > c.date ? -1 : 0));
+    await env.REVIEWS.put("reviews", JSON.stringify(list));
     return json(req, { ok: true });
   }
 

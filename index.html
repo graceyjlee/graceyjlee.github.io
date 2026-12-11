@@ -288,7 +288,11 @@ function render(){
     top.appendChild(el('span','st','★★★★★'.slice(0,r.rating)+'☆☆☆☆☆'.slice(0,5-r.rating)));
     top.appendChild(el('span','dt',r.date));
     d.appendChild(top);d.appendChild(el('p','',r.text));
-    if(admin()){var b=el('button','del','삭제');b.type='button';b.onclick=function(){del(r.id)};d.appendChild(b)}
+    if(admin()){var bar=el('div','');bar.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px';
+      var di=document.createElement('input');di.type='date';di.value=r.date;di.style.cssText='border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink)';
+      var sv=el('button','del','날짜 저장');sv.type='button';sv.style.cssText='margin:0;border-color:var(--accent);color:var(--accent)';sv.onclick=function(){setDate(r.id,di.value)};
+      var b=el('button','del','삭제');b.type='button';b.style.margin='0';b.onclick=function(){del(r.id)};
+      bar.appendChild(di);bar.appendChild(sv);bar.appendChild(b);d.appendChild(bar)}
     list.appendChild(d);
   });
   if(data.length>shown){var m=el('button','rv-more','후기 더 보기 ('+(data.length-shown)+'개)');m.type='button';m.onclick=function(){shown+=6;render()};list.appendChild(m)}
@@ -296,6 +300,11 @@ function render(){
 function load(){
   fetch(API+'/api/reviews').then(function(r){return r.json()}).then(function(j){data=Array.isArray(j)?j:[];render()})
   .catch(function(){list.innerHTML='';list.appendChild(el('div','rv-empty','후기를 불러오지 못했어요. 잠시 후 다시 열어 주세요.'))});
+}
+function setDate(id,v){
+  if(!v)return;
+  fetch(API+'/api/reviews/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json','X-Admin-Key':admin()},body:JSON.stringify({date:v})})
+  .then(function(r){return r.json().then(function(j){return{ok:r.ok,s:r.status,j:j}})}).then(function(x){if(x.s===401)sessionStorage.removeItem(KEY);if(!x.ok)alert(x.j.error||'바꾸지 못했어요.');load()});
 }
 function del(id){
   if(!confirm('이 후기를 삭제할까요?'))return;
