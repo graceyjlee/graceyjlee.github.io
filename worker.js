@@ -147,6 +147,38 @@ async function api(req, env, url) {
     return json(req, { ok: true });
   }
 
+  // ---- 상담 신청 ----
+  if (p === "/api/consult" && req.method === "POST") {
+    let b;
+    try { b = await req.json(); } catch { return json(req, { error: "잘못된 요청이에요." }, 400); }
+    if (b.hp) return json(req, { ok: true });
+    if (!b.agree) return json(req, { error: "개인정보 수집·이용에 동의해 주세요." }, 400);
+    const name = clean(b.name, 20), phone = clean(b.phone, 20);
+    if (!name || !/^[0-9\-\s+]{9,20}$/.test(phone)) return json(req, { error: "이름과 연락처를 확인해 주세요." }, 400);
+    const ip = req.headers.get("CF-Connecting-IP") || "";
+    const day = kstDate();
+    const rk = "consult_rl:" + day + ":" + ip;
+    const cnt = parseInt((await env.REVIEWS.get(rk)) || "0");
+    if (cnt >= 5) return json(req, { error: "오늘은 더 보낼 수 없어요. 02-474-3773으로 전화 주세요." }, 429);
+    await env.REVIEWS.put(rk, String(cnt + 1), { expirationTtl: 86400 * 2 });
+    const list = (await env.REVIEWS.get("consults", "json")) || [];
+    const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
+    list.unshift({ id: crypto.randomUUID().slice(0, 8), date: now, name, phone, school: clean(b.school, 20), grade: clean(b.grade, 20), text: clean(b.text, 500) });
+    await env.REVIEWS.put("consults", JSON.stringify(list.slice(0, 500)));
+    return json(req, { ok: true });
+  }
+  if (p === "/api/admin/consults" && req.method === "GET") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 볼 수 있어요." }, 403);
+    return json(req, (await env.REVIEWS.get("consults", "json")) || []);
+  }
+  if (p.startsWith("/api/admin/consults/") && req.method === "DELETE") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
+    const id = decodeURIComponent(p.slice("/api/admin/consults/".length));
+    const list = ((await env.REVIEWS.get("consults", "json")) || []).filter((c) => c.id !== id);
+    await env.REVIEWS.put("consults", JSON.stringify(list));
+    return json(req, { ok: true });
+  }
+
   if (p === "/api/admin/visits" && req.method === "GET") {
     if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 볼 수 있어요." }, 403);
     const days = [];
