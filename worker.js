@@ -205,6 +205,32 @@ async function api(req, env, url) {
     }
   }
 
+  // ---- 영상 (설명회 / 시험 분석) ----
+  if (p === "/api/videos" && req.method === "GET") {
+    return json(req, (await env.REVIEWS.get("videos", "json")) || []);
+  }
+  if (p === "/api/videos" && req.method === "POST") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
+    let b;
+    try { b = await req.json(); } catch { return json(req, { error: "잘못된 요청이에요." }, 400); }
+    const m = String(b.url || "").match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/) || String(b.url || "").match(/^([A-Za-z0-9_-]{11})$/);
+    if (!m) return json(req, { error: "유튜브 영상 주소를 확인해 주세요." }, 400);
+    const cat = b.cat === "analysis" ? "analysis" : "seminar";
+    const title = clean(b.title, 60);
+    if (!title) return json(req, { error: "영상 제목을 적어 주세요." }, 400);
+    const list = (await env.REVIEWS.get("videos", "json")) || [];
+    list.unshift({ id: crypto.randomUUID().slice(0, 8), yt: m[1], cat, title, date: kstDate() });
+    await env.REVIEWS.put("videos", JSON.stringify(list.slice(0, 200)));
+    return json(req, { ok: true });
+  }
+  if (p.startsWith("/api/videos/") && req.method === "DELETE") {
+    if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
+    const id = decodeURIComponent(p.slice("/api/videos/".length));
+    const list = ((await env.REVIEWS.get("videos", "json")) || []).filter((v) => v.id !== id);
+    await env.REVIEWS.put("videos", JSON.stringify(list));
+    return json(req, { ok: true });
+  }
+
   if (p === "/api/admin/visits" && req.method === "GET") {
     if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 볼 수 있어요." }, 403);
     const days = [];

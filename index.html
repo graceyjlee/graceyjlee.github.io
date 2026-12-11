@@ -40,7 +40,7 @@ a{color:inherit;text-decoration:none}
 <div style="max-width:1120px;margin:0 auto;padding:16px 16px 0">
 <a href="#" style="display:inline-flex;align-items:center;gap:8px"><img src="img/cherry.svg" alt="열매국어학원 체리 로고" style="height:46px;width:auto;display:block"><span style="font-weight:900;font-size:26px;letter-spacing:-0.03em">열매국어학원</span></a>
 <nav style="display:flex;gap:28px;overflow-x:auto;padding:16px 0 14px;font-size:18px;font-weight:700;white-space:nowrap">
-<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="growth.html">성장사례</a><a href="#prog-naesin">내신</a><a href="#prog-suneung">수능(정규)</a><a href="#winter">특강</a><a href="#reviews">후기</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
+<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="growth.html">성장사례</a><a href="#prog-naesin">내신</a><a href="#prog-suneung">수능(정규)</a><a href="#winter">특강</a><a href="#videos" id="navVideos" style="display:none">영상</a><a href="#reviews">후기</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
 </nav>
 </div>
 </div>
@@ -295,6 +295,68 @@ a.appendChild(i);a.appendChild(t);box.appendChild(a)})}).catch(function(){})})()
 .rv-more{margin-top:4px;background:none;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;cursor:pointer;color:var(--ink)}
 .rv-admin{display:none;margin-bottom:12px;font-size:14px;color:var(--accent);font-weight:700}
 </style>
+<style>
+#videos .vtabs{display:flex;gap:8px;margin:22px 0 18px;flex-wrap:wrap}
+#videos .vtabs button{font:inherit;font-weight:700;font-size:15px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+#videos .vtabs button.on{background:var(--main);border-color:var(--main);color:#fff}
+.vgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.vcard{cursor:pointer;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--line);transition:transform .2s,box-shadow .2s}
+.vcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(20,34,63,.14)}
+.vthumb{position:relative;aspect-ratio:16/9;background:#111}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vthumb::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(0,0,0,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='%23fff'/%3E%3C/svg%3E") center/26px no-repeat}
+.vcard h3{margin:0;padding:12px 14px;font-size:15px;line-height:1.45}
+.vcard .del{margin:0 14px 12px}
+.vempty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+#vBox{position:fixed;inset:0;z-index:110;background:rgba(8,12,22,.9);display:none;align-items:center;justify-content:center;padding:16px}
+#vBox .fr{position:relative;width:min(96vw,1000px);aspect-ratio:16/9}
+#vBox iframe{width:100%;height:100%;border:0;border-radius:6px}
+#vBox .x{position:absolute;right:-4px;top:-44px;background:none;border:0;color:#fff;font-size:34px;cursor:pointer;line-height:1}
+#vAdd{display:none;margin-bottom:18px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+#vAdd form{display:grid;gap:8px;grid-template-columns:2fr 2fr 1fr auto}
+#vAdd input,#vAdd select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#vAdd button{font:inherit;font-weight:700;padding:9px 16px;border:0;border-radius:6px;background:var(--main);color:#fff;cursor:pointer}
+@media (max-width:760px){#vAdd form{grid-template-columns:1fr}}
+</style>
+<section id="videos">
+<div class="wrap">
+<div class="sec-head"><h2>열매 영상</h2><span>설명회 · 시험 분석</span></div>
+<div class="vtabs"><button type="button" data-c="seminar" class="on">설명회 영상</button><button type="button" data-c="analysis">시험 분석 영상</button></div>
+<div id="vAdd"><div style="font-weight:700;margin-bottom:8px;color:var(--accent)">관리자 · 영상 추가</div>
+<form id="vForm"><input id="vUrl" placeholder="유튜브 영상 주소" required><input id="vTitle" maxlength="60" placeholder="영상 제목 (예: 둔촌고2 2학기 내신 설명회)" required><select id="vCat"><option value="seminar">설명회 영상</option><option value="analysis">시험 분석 영상</option></select><button type="submit">추가</button></form>
+<p id="vMsg" style="margin:6px 0 0;font-size:13px"></p></div>
+<div class="vgrid" id="vGrid"></div>
+</div>
+</section>
+<div id="vBox"><div class="fr"><button class="x" type="button" aria-label="닫기">×</button><iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="영상"></iframe></div></div>
+<script>
+(function(){var API=/workers\.dev$/.test(location.hostname)?'':'https://yeolmae.graceyj.workers.dev',sec=document.getElementById('videos'),grid=document.getElementById('vGrid'),cat='seminar',data=[];
+var box=document.getElementById('vBox'),fr=box.querySelector('iframe'),nav=document.getElementById('navVideos');
+function admin(){return sessionStorage.getItem('yeolmaeAdminKey')}
+function close(){box.style.display='none';fr.src=''}
+box.onclick=function(e){if(e.target===box||e.target.classList.contains('x'))close()};document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+function draw(){
+  var a=!!admin();document.getElementById('vAdd').style.display=a?'block':'none';
+  var has=data.length>0;sec.style.display=(has||a)?'':'none';if(nav)nav.style.display=(has||a)?'':'none';
+  grid.innerHTML='';var v=data.filter(function(x){return x.cat===cat});
+  if(!v.length){var e=document.createElement('div');e.className='vempty';e.textContent='영상을 준비하고 있어요.';grid.appendChild(e);return}
+  v.forEach(function(x){var c=document.createElement('div');c.className='vcard';
+    c.innerHTML='<div class="vthumb"><img loading="lazy" alt=""></div><h3></h3>';
+    c.querySelector('img').src='https://i.ytimg.com/vi/'+x.yt+'/hqdefault.jpg';c.querySelector('img').alt=x.title;c.querySelector('h3').textContent=x.title;
+    c.onclick=function(ev){if(ev.target.classList.contains('del'))return;fr.src='https://www.youtube-nocookie.com/embed/'+x.yt+'?autoplay=1&rel=0';box.style.display='flex'};
+    if(a){var d=document.createElement('button');d.type='button';d.className='rv-more del';d.textContent='삭제';d.style.padding='3px 10px';
+      d.onclick=function(){if(!confirm('이 영상을 목록에서 뺄까요?'))return;fetch(API+'/api/videos/'+encodeURIComponent(x.id),{method:'DELETE',headers:{'X-Admin-Key':admin()}}).then(load)};c.appendChild(d)}
+    grid.appendChild(c)});
+}
+function load(){fetch(API+'/api/videos').then(function(r){return r.json()}).then(function(j){data=Array.isArray(j)?j:[];draw()}).catch(function(){data=[];draw()})}
+[].forEach.call(sec.querySelectorAll('.vtabs button'),function(b){b.onclick=function(){cat=b.getAttribute('data-c');[].forEach.call(sec.querySelectorAll('.vtabs button'),function(o){o.classList.toggle('on',o===b)});draw()}});
+document.getElementById('vForm').onsubmit=function(e){e.preventDefault();var m=document.getElementById('vMsg');
+  fetch(API+'/api/videos',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':admin()},body:JSON.stringify({url:document.getElementById('vUrl').value,title:document.getElementById('vTitle').value,cat:document.getElementById('vCat').value})})
+  .then(function(r){return r.json()}).then(function(j){if(j.ok){m.style.color='var(--accent)';m.textContent='영상을 추가했어요.';document.getElementById('vForm').reset();load()}else{m.style.color='#c0392b';m.textContent=j.error||'추가하지 못했어요.'}})};
+window.ymVideos=draw;sec.style.display='none';load();
+})();
+</script>
+
 <section id="reviews">
 <div class="wrap">
 <div class="sec-head"><h2>수강 후기</h2><span>학생·학부모님이 직접 남긴 이야기</span></div>
@@ -415,18 +477,18 @@ document.getElementById('rvForm').onsubmit=function(e){
     msg.style.color='var(--accent)';msg.textContent='후기가 올라갔어요. 감사합니다!';document.getElementById('rvText').value='';load()})
   .catch(function(){msg.style.color='#c0392b';msg.textContent='올리지 못했어요. 잠시 후 다시 시도해 주세요.'});
 };
-document.getElementById('rvLogout').onclick=function(){sessionStorage.removeItem(KEY);render()};
+document.getElementById('rvLogout').onclick=function(){sessionStorage.removeItem(KEY);render();window.ymVideos&&ymVideos()};
 window.yeolmaeAdmin=function(){
   fetch(API+'/api/admin/status').then(function(r){return r.json()}).then(function(s){
     if(!s.setup){
       var p=prompt('처음 한 번만: 관리자 비밀번호를 정해 주세요 (6자 이상).');if(!p)return;
       var p2=prompt('확인을 위해 한 번 더 입력해 주세요.');if(p!==p2){alert('두 번 입력한 비밀번호가 달라요.');return}
       fetch(API+'/api/admin/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})})
-      .then(function(r){return r.json()}).then(function(j){if(j.ok){sessionStorage.setItem(KEY,p);alert('관리자 비밀번호를 정했어요. 이제 후기마다 삭제 버튼이 보여요.');render();loadVisits();loadConsults();loadNotify();location.hash='reviews'}else alert(j.error)});
+      .then(function(r){return r.json()}).then(function(j){if(j.ok){sessionStorage.setItem(KEY,p);window.ymVideos&&ymVideos();alert('관리자 비밀번호를 정했어요. 이제 후기마다 삭제 버튼이 보여요.');render();loadVisits();loadConsults();loadNotify();location.hash='reviews'}else alert(j.error)});
     }else{
       var q=prompt('관리자 비밀번호를 입력해 주세요.');if(!q)return;
       fetch(API+'/api/admin/check',{method:'POST',headers:{'X-Admin-Key':q}}).then(function(r){return r.json()}).then(function(j){
-        if(j.ok){sessionStorage.setItem(KEY,q);render();loadVisits();loadConsults();loadNotify();location.hash='reviews'}else alert('비밀번호가 맞지 않아요.')});
+        if(j.ok){sessionStorage.setItem(KEY,q);window.ymVideos&&ymVideos();render();loadVisits();loadConsults();loadNotify();location.hash='reviews'}else alert('비밀번호가 맞지 않아요.')});
     }
   }).catch(function(){alert('지금은 관리자 기능을 쓸 수 없어요.')});
 };
