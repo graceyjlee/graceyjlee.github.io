@@ -151,6 +151,11 @@ a{color:inherit;text-decoration:none}
 .sys-ph{aspect-ratio:4/3;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--soft);font-size:15px}
 .sys-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:20px}
 .sys-cards img{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
+#system img{cursor:zoom-in;transition:transform .15s}
+@media (hover:hover){#system img:hover{transform:scale(1.03)}}
+#zoomPv{position:fixed;z-index:90;display:none;pointer-events:none;background:#fff;border-radius:10px;box-shadow:0 20px 60px rgba(10,16,30,.35);padding:6px}
+#zoomPv img{display:block;max-width:min(46vw,760px);max-height:88vh;width:auto;height:auto;border-radius:6px}
+@media (max-width:760px){#zoomPv{pointer-events:auto;left:50%!important;top:50%!important;transform:translate(-50%,-50%)}#zoomPv img{max-width:92vw}}
 @media (max-width:640px){.sys-row{gap:16px;margin-top:32px}}
 </style>
 <section id="system">
@@ -503,6 +508,21 @@ document.getElementById('popClose').onclick=c;
 p.onclick=function(e){if(e.target===p)c()};
 document.getElementById('popToday').onclick=function(){try{localStorage.setItem(k,t)}catch(e){}c()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});})();
+</script>
+<div id="zoomPv"><img alt=""></div>
+<script>
+(function(){var pv=document.getElementById('zoomPv'),pi=pv.querySelector('img'),hov=matchMedia('(hover:hover)').matches;
+function show(img,e){pi.src=img.currentSrc||img.src;pi.alt=img.alt;pv.style.display='block';place(e)}
+function place(e){if(!hov||!e)return;var w=pv.offsetWidth,h=pv.offsetHeight,vw=innerWidth,vh=innerHeight;
+var x=e.clientX<vw/2?e.clientX+24:e.clientX-w-24;x=Math.max(8,Math.min(x,vw-w-8));
+var y=Math.max(8,Math.min(e.clientY-h/2,vh-h-8));pv.style.left=x+'px';pv.style.top=y+'px'}
+function hide(){pv.style.display='none'}
+pi.onload=function(){if(last)place(last)};var last=null;
+[].forEach.call(document.querySelectorAll('#system img'),function(img){
+ if(hov){img.addEventListener('mouseenter',function(e){last=e;show(img,e)});img.addEventListener('mousemove',function(e){last=e;place(e)});img.addEventListener('mouseleave',function(){last=null;hide()})}
+ else img.addEventListener('click',function(){show(img)})});
+pv.addEventListener('click',hide);addEventListener('scroll',function(){if(!hov)hide()},{passive:true});
+})();
 </script>
 </body>
 </html>
