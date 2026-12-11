@@ -52,16 +52,17 @@ a{color:inherit;text-decoration:none}
 .hero-rings span{position:absolute;inset:0;border:1px solid rgba(255,255,255,.14);border-radius:50%;animation:heroRing 9s linear infinite}
 .hero-rings span:nth-child(2){animation-delay:-3s}.hero-rings span:nth-child(3){animation-delay:-6s}
 @keyframes heroRing{0%{transform:scale(.35);opacity:0}25%{opacity:1}100%{transform:scale(1.15);opacity:0}}
-.hero-marquee{position:absolute;left:0;right:0;white-space:nowrap;font-weight:900;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.09);user-select:none}
-.hero-marquee div{display:inline-block;animation:heroSlide 90s linear infinite;padding-right:40px}
-.hero-marquee.m1{bottom:22px;font-size:clamp(20px,2.6vw,30px);font-weight:700;letter-spacing:-.01em;-webkit-text-stroke:0;color:rgba(255,255,255,.42)}
-@keyframes heroSlide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .hero-in{opacity:0;animation:heroIn 1.1s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes heroIn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
 .hero h1 .w{display:inline-block;opacity:0;transform:scale(.82);filter:blur(10px);animation:heroWord 1.3s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes heroWord{60%{filter:blur(0)}to{opacity:1;transform:none;filter:blur(0)}}
 .hero h1 .gold{background:linear-gradient(90deg,#f3d39a,#d4a55a 40%,#fff1d2 50%,#d4a55a 60%,#f3d39a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:heroWord 1.3s cubic-bezier(.2,.7,.2,1) forwards,heroShine 6s ease-in-out 2s infinite}
 @keyframes heroShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.hero-quote{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:min(46%,500px);margin:0;padding-left:26px;border-left:2px solid rgba(233,207,159,.55);font-size:clamp(20px,2.2vw,27px);line-height:1.6;font-weight:700;letter-spacing:-.02em;color:#fff}
+.hero-quote span{display:block;opacity:0;animation:heroQuote 12s ease-in-out infinite}
+.hero-quote span:nth-child(2){animation-delay:1.4s;color:#f0d6a4}
+@keyframes heroQuote{0%{opacity:0;filter:blur(8px);transform:translateY(10px)}12%,72%{opacity:1;filter:blur(0);transform:none}86%,100%{opacity:0;filter:blur(8px);transform:translateY(-8px)}}
+@media (max-width:860px){.hero-quote{position:static;transform:none;width:auto;margin-top:36px;font-size:19px}}
 @media (max-width:760px){.hero-rings{width:260px;height:260px;right:-60px;opacity:.35}.hero-blob.b2{right:-30%}}
 @media (prefers-reduced-motion:reduce){.hero *,.hero-in{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 </style>
@@ -70,9 +71,8 @@ a{color:inherit;text-decoration:none}
 <div class="hero-blob b1"></div><div class="hero-blob b2"></div><div class="hero-blob b3"></div>
 <div class="hero-dots"></div>
 <div class="hero-rings"><span></span><span></span><span></span></div>
-<div class="hero-marquee m1"><div>학생이 성적이 오르면, 그것은 학생이 열심히 한 것이고 &nbsp;·&nbsp; 학생이 성적이 떨어지면, 그것은 학원이 부족한 것이다. &nbsp;·&nbsp; 학생이 성적이 오르면, 그것은 학생이 열심히 한 것이고 &nbsp;·&nbsp; 학생이 성적이 떨어지면, 그것은 학원이 부족한 것이다. &nbsp;·&nbsp; </div><div>학생이 성적이 오르면, 그것은 학생이 열심히 한 것이고 &nbsp;·&nbsp; 학생이 성적이 떨어지면, 그것은 학원이 부족한 것이다. &nbsp;·&nbsp; 학생이 성적이 오르면, 그것은 학생이 열심히 한 것이고 &nbsp;·&nbsp; 학생이 성적이 떨어지면, 그것은 학원이 부족한 것이다. &nbsp;·&nbsp; </div></div>
 </div>
-<div style="max-width:1120px;margin:0 auto;padding:64px 16px 120px;position:relative">
+<div style="max-width:1120px;margin:0 auto;padding:72px 16px 88px;position:relative">
 <p class="hero-in" style="margin:0 0 14px;font-size:14px;font-weight:700;letter-spacing:.08em;color:#e9cf9f">YEOLMAE KOREAN ACADEMY</p>
 <h1 style="margin:0;font-size:clamp(36px,7.4vw,66px);line-height:1.18;letter-spacing:-0.035em"><span class="w" style="animation-delay:.25s">국어에</span><br><span class="w gold" style="animation-delay:.6s">열매를</span> <span class="w" style="animation-delay:.85s">달다</span></h1>
 <p class="hero-in" style="animation-delay:1.25s;margin:20px 0 0;max-width:560px;font-size:17px;color:rgba(255,255,255,.88)">고등국어 · 중등국어 · 수능국어<br>상위권 배출, 성적 향상 비율, 압도적 성과로 증명합니다.</p>
@@ -80,6 +80,7 @@ a{color:inherit;text-decoration:none}
 <a href="#contact" style="font-weight:700;padding:13px 24px;border-radius:4px;background:var(--accent);color:#fff">상담 신청</a>
 <a href="#notice" style="font-weight:700;padding:13px 24px;border-radius:4px;border:1px solid rgba(255,255,255,.5);color:#fff">겨울방학 수업 안내</a>
 </div>
+<p class="hero-quote"><span>학생이 성적이 오르면, 그것은 학생이 열심히 한 것이고</span><span>학생이 성적이 떨어지면, 그것은 학원이 부족한 것이다.</span></p>
 </div>
 </div>
 </header>
