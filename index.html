@@ -347,7 +347,7 @@ function draw(){
     c.onclick=function(ev){if(ev.target.classList.contains('del'))return;fr.src='https://www.youtube-nocookie.com/embed/'+x.yt+'?autoplay=1&rel=0';box.style.display='flex'};
     if(a){var d=document.createElement('button');d.type='button';d.className='rv-more del';d.textContent='삭제';d.style.padding='3px 10px';
       d.onclick=function(){if(!confirm('이 영상을 목록에서 뺄까요?'))return;fetch(API+'/api/videos/'+encodeURIComponent(x.id),{method:'DELETE',headers:{'X-Admin-Key':admin()}}).then(load)};c.appendChild(d);
-      var e=document.createElement('button');e.type='button';e.className='rv-more del';e.textContent='이름 수정';e.style.cssText='padding:3px 10px;margin-left:0';
+      var e=document.createElement('button');e.type='button';e.className='rv-more del';e.textContent='이름 수정';e.style.cssText='padding:3px 10px;margin-right:0';
       e.onclick=function(){var t=prompt('영상 이름을 고쳐 주세요.',x.title);if(t==null)return;t=t.trim();if(!t||t===x.title)return;fetch(API+'/api/videos/'+encodeURIComponent(x.id),{method:'PUT',headers:{'Content-Type':'application/json','X-Admin-Key':admin()},body:JSON.stringify({title:t})}).then(function(r){return r.json()}).then(function(j){if(j.error)alert(j.error);load()})};c.insertBefore(e,d)}
     grid.appendChild(c)});
 }
