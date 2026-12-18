@@ -48,7 +48,7 @@ a{color:inherit;text-decoration:none}
 <div style="max-width:1120px;margin:0 auto;padding:16px 16px 0">
 <a href="#" style="display:inline-flex;align-items:center;gap:8px"><img src="img/cherry.svg" alt="열매국어학원 체리 로고" style="height:46px;width:auto;display:block"><span style="font-weight:900;font-size:26px;letter-spacing:-0.03em">열매국어학원</span></a>
 <nav style="display:flex;gap:28px;overflow-x:auto;padding:16px 0 14px;font-size:18px;font-weight:700;white-space:nowrap">
-<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="growth.html">성장사례</a><a href="#prog-naesin">내신</a><a href="#prog-suneung">수능(정규)</a><a href="#winter">특강</a><a href="#videos" id="navVideos" style="display:none">영상</a><a href="#reviews">후기</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
+<a href="#" style="color:var(--accent)">홈</a><a href="#teachers">강사</a><a href="#timetable">시간표</a><a href="#system">관리 시스템</a><a href="growth.html">성장사례</a><a href="#prog-naesin">내신</a><a href="#prog-suneung">수능(정규)</a><a href="#prog-middle">중등</a><a href="#winter">특강</a><a href="#videos" id="navVideos" style="display:none">영상</a><a href="#reviews">후기</a><a href="#notice">공지</a><a href="#campus">오시는 길</a>
 </nav>
 </div>
 </div>
@@ -131,17 +131,376 @@ a{color:inherit;text-decoration:none}
 .news .thumb{aspect-ratio:4/3;border-radius:6px;display:flex;align-items:flex-end;padding:18px;color:#fff;font-weight:800;font-size:20px;line-height:1.3}
 .news h3{margin:14px 0 4px;font-size:16px}
 .news p{margin:0;color:var(--muted);font-size:14px}
+.pcard{all:unset;box-sizing:border-box;display:block;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.pcard:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.pcard .thumb{position:relative;overflow:hidden;border-radius:10px;transition:transform .2s,box-shadow .2s}
+.pcard .thumb svg.ill{position:absolute;right:-4%;top:6%;width:72%;height:auto;opacity:.95;pointer-events:none}
+.pcard .thumb .chip{position:absolute;left:16px;top:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;letter-spacing:.01em}
+.pcard .thumb .tt-t{position:relative;text-shadow:0 2px 10px rgba(0,0,0,.18)}
+.pcard .more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:800;color:var(--accent)}
+.pcard .more::after{content:"→";transition:transform .2s}
+@media (hover:hover){.pcard:hover .thumb{transform:translateY(-4px);box-shadow:0 14px 30px rgba(19,33,61,.22)}.pcard:hover .more::after{transform:translateX(4px)}}
+/* 반 상세 */
+#cm{position:fixed;inset:0;z-index:120;display:none;background:rgba(10,16,30,.62);align-items:center;justify-content:center;padding:20px}
+#cm.on{display:flex}
+#cm .box{background:var(--bg);color:var(--ink);width:100%;max-width:820px;max-height:92vh;overflow:auto;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.4);position:relative;overscroll-behavior:contain;animation:cmUp .25s ease}
+@keyframes cmUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+#cm .x{position:sticky;top:12px;float:right;margin:12px 12px -52px 0;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#13213d;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.cd{display:none}.cd.on{display:block}
+.cd-hero{position:relative;overflow:hidden;color:#fff;padding:34px 28px 26px;border-radius:16px 16px 0 0}
+.cd-hero svg.ill{position:absolute;right:-10px;top:10px;width:min(300px,52%);height:auto;opacity:.9}
+.cd-hero .k{position:relative;margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.08em;color:#f1d39a}
+.cd-hero h2{position:relative;margin:0;font-size:30px;line-height:1.25;letter-spacing:-0.03em;max-width:62%}
+.cd-hero p{position:relative;margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.88);max-width:62%}
+.cd-chips{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.cd-chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700}
+.cd-b{padding:8px 28px 28px}
+.cd-b h3{margin:28px 0 12px;font-size:19px;letter-spacing:-0.02em;display:flex;align-items:center;gap:8px}
+.cd-b h3::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--accent)}
+.cd-b p.lead{margin:0;color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stats div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 12px;text-align:center}
+.stats b{display:block;font-size:24px;font-weight:900;color:var(--main);line-height:1.2}
+:root[data-theme="dark"] .stats b{color:#e2bd78}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .stats b{color:#e2bd78}}
+.stats span{font-size:13px;color:var(--muted)}
+.flow{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));counter-reset:f}
+.flow div{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 12px 12px;counter-increment:f}
+.flow div::before{content:counter(f,decimal-leading-zero);display:block;color:var(--accent);font-weight:900;font-size:13px;margin-bottom:4px}
+.flow b{display:block;font-size:15px;line-height:1.35}
+.flow span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+.flow .gold{background:linear-gradient(135deg,#fbf3e3,#f4e2bf);border-color:#e7cf9f;color:#3a2a0f}
+.flow .gold span{color:#6b5326}
+.weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:4px}
+.weeks i{font-style:normal;text-align:center;font-size:12px;font-weight:800;padding:8px 0;border-radius:6px;background:#2d4677;color:#fff}
+.weeks i.b{background:#c9974a}
+.wk-lab{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;font-size:13px}
+.wk-lab div{border-radius:8px;padding:10px 12px;background:var(--soft);border:1px solid var(--line)}
+.wk-lab b{display:block;font-size:14px}
+.wk-lab span{color:var(--muted)}
+.books{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.books div{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);border-top:5px solid #2d4677}
+.books div:nth-child(2){border-top-color:#4f6a96}.books div:nth-child(3){border-top-color:#c9974a}
+.books small{color:var(--accent);font-weight:900;letter-spacing:.06em}
+.books b{display:block;font-size:17px;margin:2px 0 6px}
+.books p{margin:0;font-size:14px;color:var(--muted)}
+.books .n{display:inline-block;margin-top:8px;font-size:22px;font-weight:900;color:var(--ink)}
+.books .n em{font-style:normal;font-size:13px;color:var(--muted);font-weight:700;margin-left:2px}
+.feat{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:0;padding:0;list-style:none}
+.feat li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.feat li svg{flex:none;width:34px;height:34px}
+.feat li b{display:block;font-size:15px}
+.feat li span{display:block;font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:2px}
+.pics{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.pics figure{margin:0}
+.pics img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block;border-radius:8px;border:1px solid var(--line);background:#fff}
+.pics figcaption{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.ratio{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:150px;height:150px;border-radius:50%;background:conic-gradient(#c9974a 0 50%,#2d4677 50% 90%,#8aa0c4 90% 100%);position:relative;flex:none}
+.donut::after{content:"";position:absolute;inset:30px;border-radius:50%;background:var(--bg)}
+.donut b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;font-size:14px;text-align:center;line-height:1.3}
+.legend{display:grid;gap:8px;font-size:14px;flex:1;min-width:200px}
+.legend div{display:flex;gap:10px;align-items:flex-start}
+.legend i{flex:none;width:14px;height:14px;border-radius:4px;margin-top:4px}
+.legend span{color:var(--muted);font-size:13px;display:block}
+.bar{display:flex;height:44px;border-radius:10px;overflow:hidden;font-size:13px;font-weight:800;color:#fff}
+.bar div{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700}
+.lv{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px;text-align:center}
+.lv th{font-weight:800;padding:6px 2px;color:var(--muted)}
+.lv td{border-radius:6px;padding:10px 2px;font-weight:800;color:#fff}
+.lv .l1{background:#9fb3d6}.lv .l2{background:#7d96c2}.lv .l3{background:#4f6a96}.lv .l4{background:#2d4677}.lv .l5{background:#c9974a}
+.lv th.row{text-align:left;color:var(--ink);padding-left:4px}
+.lvnote{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+.lvnote b{color:var(--ink)}
+.tbox{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tbox>div{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--soft);font-size:14px}
+.tbox b{display:block;font-size:15px;margin-bottom:4px}
+.tbox span{color:var(--muted)}
+.tch{display:flex;gap:12px;align-items:center}
+.tch img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top;background:#fff;border:1px solid var(--line);flex:none}
+.tch ul{margin:4px 0 0;padding-left:16px;color:var(--muted);font-size:13px}
+.cd-cta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:28px}
+.cd-cta a{display:block;text-align:center;padding:13px 6px;border-radius:8px;font-weight:800;font-size:15px;border:1px solid var(--main);color:var(--ink)}
+.cd-cta a.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.cd-note{font-size:12.5px;color:var(--muted);margin-top:12px}
+@media (max-width:640px){
+#cm{padding:0;align-items:flex-end}
+#cm .box{max-height:94vh;border-radius:18px 18px 0 0;animation:cmSheet .28s ease}
+@keyframes cmSheet{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.cd-hero{padding:30px 20px 22px;border-radius:18px 18px 0 0}
+.cd-hero h2{font-size:25px;max-width:70%}
+.cd-hero p{max-width:100%;font-size:14px}
+.cd-hero svg.ill{width:46%;opacity:.55;top:4px}
+.cd-b{padding:4px 18px calc(24px + env(safe-area-inset-bottom))}
+.stats b{font-size:20px}
+.weeks i{font-size:11px;padding:7px 0}
+.bar{font-size:12px}
+}
 </style>
 <section id="programs" style="background:var(--soft)">
 <div class="wrap">
-<div class="sec-head"><h2>열매 수업 과정</h2><span>내신 · 수능 · 특강</span></div>
+<div class="sec-head"><h2>열매 수업 과정</h2><span>반을 누르면 커리큘럼을 볼 수 있어요</span></div>
 <div class="news">
-<div><div class="thumb" style="background:linear-gradient(135deg,#c9974a,#8f6224)">예비고1<br>겨울 과정</div><h3>예비고1 겨울 과정 · 10주</h3><p>문법 1년 과정 속성 완성, 문학 갈래별 감상, 비문학 독서 습관. 자체교재 『국어의 도구』로 매주 어휘 테스트.</p></div>
-<div id="prog-naesin" style="scroll-margin-top:20px"><div class="thumb" style="background:linear-gradient(135deg,#2d4677,#14223f)">학교별<br>내신 대비</div><h3>고1 · 고2 내신 국어</h3><p>둔촌고 · 동북고 등 둔촌동 인근 학교별 반 편성. 교과서·부교재·기출 분석으로 시험에 맞춰 준비합니다.</p></div>
-<div id="prog-suneung" style="scroll-margin-top:20px"><div class="thumb" style="background:linear-gradient(135deg,#4f6a96,#26385e)">수능 국어<br>정규반</div><h3>수능 국어 · 수준별 맞춤</h3><p>공통교재와 영역별 수준별 교재로 독서·문학·화작·언매 실력을 기릅니다.</p></div>
+
+<div role="button" tabindex="0" class="pcard" data-cls="pre" id="prog-pre" style="scroll-margin-top:20px" aria-haspopup="dialog">
+<div class="thumb" style="background:linear-gradient(135deg,#c9974a,#8f6224)"><span class="chip">12.26 순차 개강</span>
+<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M100 46C82 34 54 32 34 38v78c20-6 48-4 66 8 18-12 46-14 66-8V38c-20-6-48-4-66 8z" fill="rgba(255,255,255,.16)"/><path d="M100 46v78"/><path d="M48 56h36M48 68h36M48 80h28M116 56h36M116 68h36M116 80h28" stroke-opacity=".7" stroke-width="2.4"/></g><g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M168 14v20M158 24h20M161 17l14 14M175 17l-14 14"/><path d="M26 10v14M19 17h14M21 12l10 10M31 12l-10 10"/><path d="M150 128v12M144 134h12"/></g></svg>
+<span class="tt-t">예비고1<br>겨울 과정</span></div>
+<h3>예비고1 겨울 과정 · 10주</h3><p>문법 1년 과정 속성 완성, 문학 갈래별 감상, 비문학 독서 습관. 자체교재 『국어의 도구』로 매주 어휘 테스트.</p><span class="more">커리큘럼 자세히 보기</span></div>
+
+<div role="button" tabindex="0" class="pcard" data-cls="naesin" id="prog-naesin" style="scroll-margin-top:20px" aria-haspopup="dialog">
+<div class="thumb" style="background:linear-gradient(135deg,#2d4677,#14223f)"><span class="chip">시험 대비 8주</span>
+<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><rect x="30" y="22" width="150" height="112" rx="12" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="3"/><path d="M30 46h150" stroke="#fff" stroke-width="3"/><path d="M62 14v16M148 14v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><g font-family="sans-serif" font-size="13" font-weight="800" text-anchor="middle"><g fill="rgba(255,255,255,.28)"><rect x="42" y="56" width="28" height="28" rx="6"/><rect x="76" y="56" width="28" height="28" rx="6"/><rect x="110" y="56" width="28" height="28" rx="6"/><rect x="144" y="56" width="28" height="28" rx="6"/></g><g fill="#e2bd78"><rect x="42" y="94" width="28" height="28" rx="6"/><rect x="76" y="94" width="28" height="28" rx="6"/><rect x="110" y="94" width="28" height="28" rx="6"/><rect x="144" y="94" width="28" height="28" rx="6"/></g><g fill="#fff"><text x="56" y="75">1</text><text x="90" y="75">2</text><text x="124" y="75">3</text><text x="158" y="75">4</text></g><g fill="#13213d"><text x="56" y="113">5</text><text x="90" y="113">6</text><text x="124" y="113">7</text><text x="158" y="113">8</text></g></g></svg>
+<span class="tt-t">학교별<br>내신 대비</span></div>
+<h3>고1 · 고2 내신 국어</h3><p>둔촌고 · 동북고 · 보성고 학교별 반 편성. 학교 기출 분석부터 3단계 교재, 동형 모의고사까지 8주 한 흐름으로 준비합니다.</p><span class="more">커리큘럼 자세히 보기</span></div>
+
+<div role="button" tabindex="0" class="pcard" data-cls="suneung" id="prog-suneung" style="scroll-margin-top:20px" aria-haspopup="dialog">
+<div class="thumb" style="background:linear-gradient(135deg,#4f6a96,#26385e)"><span class="chip">4영역 × 5레벨</span>
+<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><g font-family="sans-serif" font-size="11" font-weight="800" text-anchor="middle"><rect x="30" y="104" width="24" height="26" rx="5" fill="rgba(255,255,255,.35)"/><rect x="62" y="86" width="24" height="44" rx="5" fill="rgba(255,255,255,.45)"/><rect x="94" y="68" width="24" height="62" rx="5" fill="rgba(255,255,255,.6)"/><rect x="126" y="50" width="24" height="80" rx="5" fill="rgba(255,255,255,.78)"/><rect x="158" y="30" width="24" height="100" rx="5" fill="#e2bd78"/><g fill="#26385e"><text x="42" y="124">L1</text><text x="74" y="124">L2</text><text x="106" y="124">L3</text><text x="138" y="124">L4</text><text x="170" y="124">L5</text></g></g><path d="M34 86 L80 62 L112 48 L150 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/><path d="M140 20l12 3-5 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span class="tt-t">수능 국어<br>정규반</span></div>
+<h3>수능 국어 · 수준별 맞춤</h3><p>공통교재 수업과 영역별 수준별 1:1 맞춤 교재로 독서·문학·화작·언매 실력을 기릅니다.</p><span class="more">커리큘럼 자세히 보기</span></div>
+
+<div role="button" tabindex="0" class="pcard" data-cls="middle" id="prog-middle" style="scroll-margin-top:20px" aria-haspopup="dialog">
+<div class="thumb" style="background:linear-gradient(135deg,#3f7a5a,#1f4a3a)"><span class="chip">중1 ~ 중3</span>
+<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><path d="M20 134h170" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/><path d="M60 134c0-20 4-34 14-44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M74 92c-14-2-22-12-22-22 12 0 22 8 22 22z" fill="rgba(255,255,255,.55)"/><path d="M118 134c0-34 6-60 22-82" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M134 66c-18-4-26-18-24-32 16 2 26 14 24 32z" fill="rgba(255,255,255,.6)"/><path d="M140 52c4-12 14-20 30-22-2 16-12 26-30 22z" fill="#8fd19e"/><path d="M140 52c-6 10-14 22-16 34M140 52c4 12 6 24 4 36" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="122" cy="94" r="12" fill="#e2394a"/><circle cx="146" cy="96" r="12" fill="#c91a28"/><circle cx="118" cy="90" r="3.5" fill="#fff" opacity=".7"/><circle cx="142" cy="92" r="3.5" fill="#fff" opacity=".7"/><g fill="#fff" font-family="sans-serif" font-size="11" font-weight="800" text-anchor="middle" opacity=".9"><text x="38" y="128">중1</text><text x="88" y="128">중2</text><text x="170" y="128">중3</text></g></svg>
+<span class="tt-t">중등<br>국어반</span></div>
+<h3>중등 국어 · 고등 국어의 기초</h3><p>레벨테스트로 영역별 수준을 확인하고, 문학·문법·독서·어휘를 단계별로 쌓아 고등 국어를 준비합니다.</p><span class="more">커리큘럼 자세히 보기</span></div>
+
 </div>
 </div>
 </section>
+
+<div id="cm" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+<div class="box" tabindex="-1">
+<button type="button" class="x" id="cmX" aria-label="닫기">✕</button>
+
+<!-- 예비고1 -->
+<div class="cd" data-cls="pre">
+<div class="cd-hero" style="background:linear-gradient(135deg,#c9974a,#8f6224)">
+<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M100 46C82 34 54 32 34 38v78c20-6 48-4 66 8 18-12 46-14 66-8V38c-20-6-48-4-66 8z" fill="rgba(255,255,255,.16)"/><path d="M100 46v78"/><path d="M48 56h36M48 68h36M48 80h28M116 56h36M116 68h36M116 80h28" stroke-opacity=".7" stroke-width="2.4"/></g><g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M168 14v20M158 24h20M161 17l14 14M175 17l-14 14"/><path d="M26 10v14M19 17h14M21 12l10 10M31 12l-10 10"/></g></svg>
+<p class="k">PRE-HIGH 1 · WINTER</p>
+<h2 class="cm-title">예비고1 겨울 과정</h2>
+<p>고1 국어 1년의 바탕을 겨울 10주에 만듭니다. 목표는 고1 3월 전국연합학력평가 1개 등급 이상 향상입니다.</p>
+<div class="cd-chips"><span>2026.12.26.부터 순차 개강</span><span>10주</span><span>예비고1(현 중3)</span></div>
+</div>
+<div class="cd-b">
+<div class="stats"><div><b>10주</b><span>겨울방학 과정</span></div><div><b>45문항</b><span>매주 모의고사 숙제</span></div><div><b>+1등급</b><span>3월 학평 목표</span></div></div>
+
+<h3>수업 비중</h3>
+<div class="ratio">
+<div class="donut"><b>문학<br>문법<br>독서</b></div>
+<div class="legend">
+<div><i style="background:#c9974a"></i><div><b>문학 50%</b><span>현대시·고전시가·현대소설·고전소설 갈래별 감상</span></div></div>
+<div><i style="background:#2d4677"></i><div><b>문법 40%</b><span>고1 1년 문법 과정을 10주에 속성으로</span></div></div>
+<div><i style="background:#8aa0c4"></i><div><b>비문학 독서 10%</b><span>수업 비중은 줄이고 매일 하는 숙제로 관리</span></div></div>
+</div>
+</div>
+
+<h3>10주 커리큘럼</h3>
+<p class="lead" style="margin-bottom:8px">문학 (고1~고3 모의고사 문제와 서울고·상문고 기출 적용)</p>
+<div class="bar"><div style="flex:3;background:#c9974a">현대시<br>3주</div><div style="flex:3;background:#a87a36">고전시가<br>3주</div><div style="flex:2;background:#2d4677">현대소설<br>2주</div><div style="flex:2;background:#4f6a96">고전소설<br>2주</div></div>
+<p class="lead" style="margin:16px 0 8px">문법 (고1 1년 과정 속성 완성)</p>
+<div class="tags"><span>음운</span><span>단어</span><span>문장</span><span>문법 표현</span><span>중세국어</span><span>한글맞춤법</span></div>
+
+<h3>이렇게 관리합니다</h3>
+<div class="flow">
+<div><b>국어능력검사</b><span>등록과 동시에 전국 백분위·영역별 강약점·풀이 습관·오답 원인·학습태도 분석</span></div>
+<div><b>수준별 숙제 배정</b><span>검사 결과에 따라 고1·고2·고3 모의고사 교재로 나눠 배정</span></div>
+<div><b>매주 어휘 테스트</b><span>『국어의 도구』 문학 개념어·선지 어휘 암기와 테스트</span></div>
+<div><b>주간·월간 분석</b><span>테스트 결과를 분석해 학생별 강약점 확인</span></div>
+<div class="gold"><b>맞춤 상담</b><span>분석 결과로 학생마다 다른 보완 방법을 안내</span></div>
+</div>
+
+<h3>이런 점이 다릅니다</h3>
+<ul class="feat">
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f4e2bf"/><path d="M10 9h11l4 4v12H10z" fill="none" stroke="#8f6224" stroke-width="2"/><path d="M13 16h9M13 20h7" stroke="#8f6224" stroke-width="2" stroke-linecap="round"/></svg><div><b>수업 연계 모의고사 매주 45문제</b><span>상위 10%는 고3, 상위 30%는 고2, 그 외는 고1 모의고사 교재로 수준에 맞춰 풉니다.</span></div></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#dfe6f2"/><path d="M11 9h12v16H11z" fill="none" stroke="#2d4677" stroke-width="2"/><path d="M14 9v16" stroke="#2d4677" stroke-width="2"/><path d="M17 14h4M17 18h4" stroke="#2d4677" stroke-width="2" stroke-linecap="round"/></svg><div><b>자체교재 『국어의 도구』</b><span>문학 개념어, 문학 선지 어휘, 교과서·수능·모의고사 독서 어휘와 한자성어를 매주 익힙니다.</span></div></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e2efe6"/><path d="M9 24l6-6 4 4 7-9" fill="none" stroke="#2f6b4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>3월 학평까지 이어지는 목표</b><span>고1 첫 전국연합학력평가에서 1개 등급 이상 올리는 것을 목표로 합니다.</span></div></li>
+</ul>
+
+<h3>실제 교재</h3>
+<div class="pics">
+<figure><img src="img/voca_cover.jpg" alt="자체 어휘 교재 국어의 도구 표지" loading="lazy"><figcaption>『국어의 도구』 표지</figcaption></figure>
+<figure><img src="img/voca_toc.jpg" alt="국어의 도구 구성" loading="lazy"><figcaption>4개 영역 구성</figcaption></figure>
+<figure><img src="img/voca_week.jpg" alt="국어의 도구 주차별 학습 계획" loading="lazy"><figcaption>주차별 학습 계획</figcaption></figure>
+<figure><img src="img/voca_page.jpg" alt="국어의 도구 문학 개념어 본문" loading="lazy"><figcaption>문학 개념어 본문</figcaption></figure>
+</div>
+
+<h3>수업 시간</h3>
+<div class="tbox"><div><b>예비고1반 · 일요일</b><span>14:00 이영준T<br>14:30~17:30 사승훈T<br>15:00~18:00 황일석T</span></div></div>
+
+<div class="cd-cta"><a class="p" href="tel:02-474-3773">전화 상담</a><a href="sms:010-5581-5686">문자 상담</a><a href="#contact" data-close>상담 신청</a></div>
+</div>
+</div>
+
+<!-- 내신 -->
+<div class="cd" data-cls="naesin">
+<div class="cd-hero" style="background:linear-gradient(135deg,#2d4677,#14223f)">
+<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><rect x="30" y="22" width="150" height="112" rx="12" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="3"/><path d="M30 46h150" stroke="#fff" stroke-width="3"/><path d="M62 14v16M148 14v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><g fill="rgba(255,255,255,.28)"><rect x="42" y="56" width="28" height="28" rx="6"/><rect x="76" y="56" width="28" height="28" rx="6"/><rect x="110" y="56" width="28" height="28" rx="6"/><rect x="144" y="56" width="28" height="28" rx="6"/></g><g fill="#e2bd78"><rect x="42" y="94" width="28" height="28" rx="6"/><rect x="76" y="94" width="28" height="28" rx="6"/><rect x="110" y="94" width="28" height="28" rx="6"/><rect x="144" y="94" width="28" height="28" rx="6"/></g></svg>
+<p class="k">SCHOOL EXAM · 열매 원플로우</p>
+<h2 class="cm-title">학교별 내신 대비반</h2>
+<p>시험 정보 분석부터 시험 뒤 리포트까지, 한 반의 8주를 하나의 흐름으로 설계합니다.</p>
+<div class="cd-chips"><span>고1 · 고2</span><span>둔촌고 · 동북고 · 보성고</span><span>시험 대비 8주</span></div>
+</div>
+<div class="cd-b">
+<div class="stats"><div><b>8주</b><span>시험 대비 기간</span></div><div><b>3단계</b><span>차수별 교재</span></div><div><b>4~5회</b><span>시험 전 동형 모의고사</span></div></div>
+
+<h3>8주 한 흐름</h3>
+<div class="flow">
+<div><b>시험 정보 분석</b><span>반별 시험범위, 교과서·부교재·학교 프린트, 학교 기출 분석</span></div>
+<div><b>8주 수업계획표</b><span>주차별 수업·숙제·사용 교재를 미리 설계</span></div>
+<div><b>차수별 교재</b><span>최근 학교 기출을 바탕으로 1·2·3차 교재 제작</span></div>
+<div><b>매주 보고서</b><span>수업·숙제·테스트 결과를 매주 학부모님께</span></div>
+<div><b>동형 모의고사</b><span>학교 시험과 같은 형식으로 문항별 분석</span></div>
+<div class="gold"><b>8주 리포트</b><span>시험 대비 8주 동안의 기록을 한 번에 정리</span></div>
+</div>
+
+<h3>8주 운영 방식</h3>
+<div class="weeks"><i>1주</i><i>2주</i><i>3주</i><i>4주</i><i class="b">5주</i><i class="b">6주</i><i class="b">7주</i><i class="b">8주</i></div>
+<div class="wk-lab">
+<div><b>앞 4주 · 개념과 작품</b><span>1차 교재로 시험범위의 작품·지문을 분석하며 진도</span></div>
+<div><b>뒤 4주 · 실전</b><span>수업은 동형 모의고사, 숙제는 2차·3차 교재</span></div>
+</div>
+
+<h3>3단계 교재</h3>
+<div class="books">
+<div><small>1차 교재</small><b>작품 분석 + 문제</b><p>범위의 작품·지문 분석과 OX·서술형·선택형 문제</p></div>
+<div><small>2차 교재</small><b>작품 연습문제</b><p>학교 기출 수준의 연습문제를 4주 동안 숙제로</p><span class="n">100<em>문항</em></span></div>
+<div><small>3차 교재</small><b>파이널 고난도 심화</b><p>상위권 변별 문항까지 대비하는 마무리</p><span class="n">50<em>문항</em></span></div>
+</div>
+<p class="cd-note">※ 차수마다 문제가 겹치지 않게 만들어, 같은 문제를 두 번 풀지 않습니다.</p>
+
+<h3>실제 교재와 수업</h3>
+<div class="pics">
+<figure><img src="img/g_book1.jpg" alt="자체교재 core book 둔촌고1-2 기말대비" loading="lazy"><figcaption>학교별 자체교재</figcaption></figure>
+<figure><img src="img/g_book3.jpg" alt="자체교재 둔촌고1 직보 파이널" loading="lazy"><figcaption>직보 파이널</figcaption></figure>
+<figure><img src="img/sys_mock.jpg" alt="동형 모의고사 분석 리포트" loading="lazy"><figcaption>동형 모의고사 분석</figcaption></figure>
+<figure><img src="img/sys_weekly.jpg" alt="주간 보고서" loading="lazy"><figcaption>매주 보고서</figcaption></figure>
+</div>
+
+<h3>학교별 반</h3>
+<div class="tbox">
+<div><b>둔촌고</b><span>고1 · 고2 / 이영준T · 황일석T</span></div>
+<div><b>동북고</b><span>고1 · 고2 / 사승훈T</span></div>
+<div><b>보성고</b><span>고1 · 고2 / 사승훈T</span></div>
+</div>
+<p class="cd-note">반별 요일과 시간은 아래 시간표에서 확인하실 수 있어요.</p>
+
+<div class="cd-cta"><a class="p" href="tel:02-474-3773">전화 상담</a><a href="sms:010-5581-5686">문자 상담</a><a href="#timetable" data-close>시간표 보기</a></div>
+</div>
+</div>
+
+<!-- 수능 -->
+<div class="cd" data-cls="suneung">
+<div class="cd-hero" style="background:linear-gradient(135deg,#4f6a96,#26385e)">
+<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><rect x="30" y="104" width="24" height="26" rx="5" fill="rgba(255,255,255,.35)"/><rect x="62" y="86" width="24" height="44" rx="5" fill="rgba(255,255,255,.45)"/><rect x="94" y="68" width="24" height="62" rx="5" fill="rgba(255,255,255,.6)"/><rect x="126" y="50" width="24" height="80" rx="5" fill="rgba(255,255,255,.78)"/><rect x="158" y="30" width="24" height="100" rx="5" fill="#e2bd78"/></svg>
+<p class="k">CSAT KOREAN · LEVEL</p>
+<h2 class="cm-title">수능 국어 정규반</h2>
+<p>함께 듣는 공통 수업과, 영역별 레벨에 맞춘 1:1 맞춤 수업을 한 번에 진행합니다.</p>
+<div class="cd-chips"><span>고등부</span><span>1회 3시간 30분</span><span>레벨테스트 후 배치</span></div>
+</div>
+<div class="cd-b">
+<h3>한 번의 수업은 이렇게</h3>
+<div class="bar" style="height:56px"><div style="flex:90;background:#2d4677">공통교재 1시간 30분<br><span style="font-weight:600;opacity:.85">문학·독서·문법 통합</span></div><div style="flex:120;background:#c9974a">개별맞춤 1:1 2시간<br><span style="font-weight:600;opacity:.9">영역별 레벨 교재</span></div></div>
+
+<h3>4영역 × 5레벨 맞춤 교재</h3>
+<p class="lead" style="margin-bottom:6px">레벨테스트로 영역마다 레벨을 따로 정합니다. 문학은 L4, 문법은 L2처럼 학생마다 배치가 달라요.</p>
+<table class="lv">
+<tr><th></th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th></tr>
+<tr><th class="row">문학</th><td class="l1">L1</td><td class="l2">L2</td><td class="l3">L3</td><td class="l4">L4</td><td class="l5">L5</td></tr>
+<tr><th class="row">문법</th><td class="l1">L1</td><td class="l2">L2</td><td class="l3">L3</td><td class="l4">L4</td><td class="l5">L5</td></tr>
+<tr><th class="row">독서</th><td class="l1">L1</td><td class="l2">L2</td><td class="l3">L3</td><td class="l4">L4</td><td class="l5">L5</td></tr>
+<tr><th class="row">어휘</th><td class="l1">L1</td><td class="l2">L2</td><td class="l3">L3</td><td class="l4">L4</td><td class="l5">L5</td></tr>
+</table>
+<div class="lvnote"><span><b>L1~L2</b> 중등 과정 기반</span><span>·</span><span><b>L3~L5</b> 고1~고3 학력평가·모의평가·수능 기반 (L5가 가장 어려움)</span></div>
+
+<h3>이렇게 진행합니다</h3>
+<div class="flow">
+<div><b>레벨테스트</b><span>문학·문법·독서·어휘 영역별 수준 확인</span></div>
+<div><b>영역별 배치</b><span>영역마다 맞는 레벨 교재 배정</span></div>
+<div><b>공통 수업</b><span>문학·독서·문법 통합 공통교재</span></div>
+<div class="gold"><b>1:1 맞춤 수업</b><span>내 레벨 교재로 약한 영역 집중 보완</span></div>
+</div>
+
+<h3>이런 점이 다릅니다</h3>
+<ul class="feat">
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#dfe6f2"/><circle cx="17" cy="17" r="8" fill="none" stroke="#2d4677" stroke-width="2"/><circle cx="17" cy="17" r="3" fill="#c9974a"/></svg><div><b>약한 영역만 골라서</b><span>같은 반이어도 영역별로 다른 교재를 풀어, 부족한 곳에 시간을 씁니다.</span></div></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f4e2bf"/><rect x="9" y="10" width="16" height="14" rx="2" fill="none" stroke="#8f6224" stroke-width="2"/><path d="M11 22l4-5 3 3 2-2 3 4" fill="none" stroke="#8f6224" stroke-width="1.8"/></svg><div><b>이미지로 이해하는 교재</b><span>그림과 도식을 넣어 어려운 개념과 지문 구조를 한눈에 봅니다.</span></div></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e2efe6"/><path d="M10 12h14M10 17h14M10 22h9" stroke="#2f6b4a" stroke-width="2.2" stroke-linecap="round"/></svg><div><b>어휘 정리</b><span>지문과 문제에 나온 어휘를 따로 정리해 독해의 바탕을 채웁니다.</span></div></li>
+</ul>
+
+<h3>수업 시간</h3>
+<div class="tbox"><div><b>고3 수능국어반</b><span>시간은 상담 후 편성합니다 · 전화 문의</span></div></div>
+
+<div class="cd-cta"><a class="p" href="tel:02-474-3773">전화 상담</a><a href="sms:010-5581-5686">문자 상담</a><a href="#contact" data-close>상담 신청</a></div>
+</div>
+</div>
+
+<!-- 중등 -->
+<div class="cd" data-cls="middle">
+<div class="cd-hero" style="background:linear-gradient(135deg,#3f7a5a,#1f4a3a)">
+<svg class="ill" viewBox="0 0 200 150" aria-hidden="true"><path d="M118 134c0-34 6-60 22-82" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M134 66c-18-4-26-18-24-32 16 2 26 14 24 32z" fill="rgba(255,255,255,.6)"/><path d="M140 52c4-12 14-20 30-22-2 16-12 26-30 22z" fill="#8fd19e"/><path d="M140 52c-6 10-14 22-16 34M140 52c4 12 6 24 4 36" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="122" cy="94" r="12" fill="#e2394a"/><circle cx="146" cy="96" r="12" fill="#c91a28"/><path d="M60 134c0-20 4-34 14-44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M74 92c-14-2-22-12-22-22 12 0 22 8 22 22z" fill="rgba(255,255,255,.55)"/></svg>
+<p class="k">MIDDLE SCHOOL</p>
+<h2 class="cm-title">중등 국어반</h2>
+<p>중학교 때 쌓은 국어의 기초가 고등 국어의 출발점입니다. 수준을 먼저 확인하고 단계별로 올라갑니다.</p>
+<div class="cd-chips"><span>중1 ~ 중3</span><span>설동혁T · 사승훈T</span><span>수업 + 클리닉</span></div>
+</div>
+<div class="cd-b">
+<h3>성장 단계</h3>
+<div class="flow">
+<div><b>레벨테스트</b><span>문학·문법·독서·어휘 영역별 현재 수준 확인</span></div>
+<div><b>중등 기초 다지기</b><span>L1~L2 중등 과정 교재로 영역별 기초</span></div>
+<div><b>어휘·독해 습관</b><span>지문을 읽는 힘과 어휘를 꾸준히 관리</span></div>
+<div class="gold"><b>고등 국어 준비</b><span>중3 겨울 예비고1 과정으로 자연스럽게 연결</span></div>
+</div>
+
+<h3>이런 점이 다릅니다</h3>
+<ul class="feat">
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e2efe6"/><path d="M10 24V14M17 24V10M24 24v-7" stroke="#2f6b4a" stroke-width="3" stroke-linecap="round"/></svg><div><b>영역별 수준에 맞춘 교재</b><span>문학·문법·독서·어휘를 따로 진단해, 학생마다 필요한 단계부터 시작합니다.</span></div></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#dfe6f2"/><circle cx="17" cy="14" r="4.5" fill="none" stroke="#2d4677" stroke-width="2"/><path d="M9 26c1-5 4-7 8-7s7 2 8 7" fill="none" stroke="#2d4677" stroke-width="2" stroke-linecap="round"/></svg><div><b>수업 후 클리닉</b><span>사승훈T 반은 수업 뒤 클리닉으로 그날 부족한 부분을 바로 채웁니다.</span></div></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f4e2bf"/><path d="M10 9h11l4 4v12H10z" fill="none" stroke="#8f6224" stroke-width="2"/><path d="M13 16h9M13 20h7" stroke="#8f6224" stroke-width="2" stroke-linecap="round"/></svg><div><b>매주 보고서</b><span>수업·숙제·테스트 결과를 담아 매주 학부모님께 보내드립니다.</span></div></li>
+</ul>
+
+<h3>담당 선생님</h3>
+<div class="tbox">
+<div class="tch"><img src="img/seol.jpg" alt="설동혁 선생님" loading="lazy"><div><b>설동혁T</b><ul><li>동북고 상위 4% 졸업</li><li>아주대 국어국문학과</li><li>이투스 출제검토위원</li></ul></div></div>
+<div class="tch"><img src="img/sa.jpg" alt="사승훈 선생님" loading="lazy"><div><b>사승훈T</b><ul><li>건국대 국어국문학과 졸업</li><li>현) 열매국어학원 고등부 전임</li></ul></div></div>
+</div>
+
+<h3>수업 시간</h3>
+<div class="tbox">
+<div><b>설동혁T</b><span>화 16:00~19:00 (마감)<br>토 15:00~18:00<br>일 15:00~18:00 (마감)</span></div>
+<div><b>사승훈T</b><span>수 15:00~18:00 + 클리닉<br>목 15:00~18:00 + 클리닉</span></div>
+</div>
+
+<div class="cd-cta"><a class="p" href="tel:02-474-3773">전화 상담</a><a href="sms:010-5581-5686">문자 상담</a><a href="#contact" data-close>상담 신청</a></div>
+</div>
+</div>
+
+</div>
+</div>
+<script>
+(function(){
+var m=document.getElementById('cm'),box=m.querySelector('.box'),last=null,pushed=false;
+function open(c,fromHash){var d=m.querySelector('.cd[data-cls="'+c+'"]');if(!d)return;
+m.querySelectorAll('.cd').forEach(function(x){x.classList.toggle('on',x===d)});
+var t=d.querySelector('.cm-title');m.setAttribute('aria-label',t?t.textContent:'반 소개');
+last=document.activeElement;m.classList.add('on');document.body.style.overflow='hidden';box.scrollTop=0;box.focus({preventScroll:true});
+if(!fromHash&&history.pushState){history.pushState({cm:c},'','#class-'+c);pushed=true}}
+function close(skipHist){if(!m.classList.contains('on'))return;m.classList.remove('on');document.body.style.overflow='';
+if(!skipHist&&pushed){pushed=false;history.back()}else if(!skipHist&&/^#class-/.test(location.hash)&&history.replaceState){history.replaceState(null,'',location.pathname+location.search)}
+if(last&&last.focus)last.focus({preventScroll:true})}
+document.querySelectorAll('.pcard').forEach(function(b){b.addEventListener('click',function(){open(b.getAttribute('data-cls'))});b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(b.getAttribute('data-cls'))}})});
+document.getElementById('cmX').addEventListener('click',function(){close()});
+m.addEventListener('click',function(e){if(e.target===m)close()});
+m.querySelectorAll('[data-close]').forEach(function(a){a.addEventListener('click',function(e){var h=a.getAttribute('href');e.preventDefault();close(true);pushed=false;if(history.replaceState)history.replaceState(null,'',location.pathname+location.search);setTimeout(function(){var el=document.querySelector(h);if(el)el.scrollIntoView({behavior:'smooth'})},30)})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+window.addEventListener('popstate',function(){var h=location.hash.match(/^#class-(\w+)/);if(h)open(h[1],true);else{pushed=false;close(true)}});
+var h=location.hash.match(/^#class-(\w+)/);if(h)open(h[1],true);
+})();
+</script>
 <style>
 .tt{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:24px}
 .tt>div{border:1px solid var(--line);border-top:4px solid var(--main);border-radius:8px;padding:18px 18px 16px;background:var(--bg)}
