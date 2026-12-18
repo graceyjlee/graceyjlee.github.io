@@ -134,8 +134,8 @@ a{color:inherit;text-decoration:none}
 .pcard{all:unset;box-sizing:border-box;display:block;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .pcard:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .pcard .thumb{position:relative;overflow:hidden;border-radius:10px;transition:transform .2s,box-shadow .2s}
-.pcard .thumb svg.ill{position:absolute;right:-4%;top:6%;width:72%;height:auto;opacity:.95;pointer-events:none}
-.pcard .thumb .chip{position:absolute;left:16px;top:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;letter-spacing:.01em}
+.pcard .thumb svg.ill{position:absolute;right:-4%;top:14%;width:72%;height:auto;opacity:.95;pointer-events:none}
+.pcard .thumb .chip{position:absolute;z-index:1;left:16px;top:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;letter-spacing:.01em}
 .pcard .thumb .tt-t{position:relative;text-shadow:0 2px 10px rgba(0,0,0,.18)}
 .pcard .more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:800;color:var(--accent)}
 .pcard .more::after{content:"→";transition:transform .2s}
@@ -148,7 +148,7 @@ a{color:inherit;text-decoration:none}
 #cm .x{position:sticky;top:12px;float:right;margin:12px 12px -52px 0;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#13213d;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .cd{display:none}.cd.on{display:block}
 .cd-hero{position:relative;overflow:hidden;color:#fff;padding:34px 28px 26px;border-radius:16px 16px 0 0}
-.cd-hero svg.ill{position:absolute;right:-10px;top:10px;width:min(300px,52%);height:auto;opacity:.9}
+.cd-hero svg.ill{position:absolute;right:56px;top:14px;width:min(300px,52%);height:auto;opacity:.9}
 .cd-hero .k{position:relative;margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.08em;color:#f1d39a}
 .cd-hero h2{position:relative;margin:0;font-size:30px;line-height:1.25;letter-spacing:-0.03em;max-width:62%}
 .cd-hero p{position:relative;margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.88);max-width:62%}
@@ -232,7 +232,7 @@ a{color:inherit;text-decoration:none}
 .cd-hero{padding:30px 20px 22px;border-radius:18px 18px 0 0}
 .cd-hero h2{font-size:25px;max-width:70%}
 .cd-hero p{max-width:100%;font-size:14px}
-.cd-hero svg.ill{width:46%;opacity:.55;top:4px}
+.cd-hero svg.ill{width:34%;opacity:.3;top:52px;right:8px}
 .cd-b{padding:4px 18px calc(24px + env(safe-area-inset-bottom))}
 .stats b{font-size:20px}
 .weeks i{font-size:11px;padding:7px 0}
