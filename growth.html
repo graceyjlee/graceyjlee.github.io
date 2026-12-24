@@ -27,6 +27,13 @@ a{color:inherit;text-decoration:none}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:8px}
 .sec-head h2{margin:0;font-size:clamp(22px,4vw,28px);letter-spacing:-0.02em}
 .sec-head span{font-size:13px;color:var(--muted)}
+.res{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:24px 0 32px}
+.res>div{border:1px solid var(--line);border-radius:8px;padding:22px;background:var(--bg)}
+.res h3{margin:0 0 12px;font-size:17px;color:var(--accent)}
+.res ul{margin:0;padding-left:18px;font-size:15px}
+.res li{margin:6px 0}
+.res small{color:var(--muted)}
+.res[hidden]{display:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
 .chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .chips button.on{background:var(--main);color:var(--on-main);border-color:var(--main)}
@@ -102,6 +109,8 @@ a{color:inherit;text-decoration:none}
 <button type="button" id="uBtn">올리기</button>
 <div class="msg" id="uMsg"></div>
 </div>
+<!-- 성적향상·상위권 사례 목록: 메인(index.html #results .res)에서 읽어 옴. 사례는 index.html만 고치면 됨 -->
+<div class="res" id="res" hidden></div>
 <div class="chips" id="chips"><button class="on" data-k="">전체</button><button data-k="성적표">성적표</button><button data-k="카톡 후기">카톡 후기</button><button data-k="질문·소통">질문·소통</button><button data-k="기타">기타</button></div>
 <div class="grid" id="grid"><div class="empty">불러오는 중이에요…</div></div>
 <div class="pager" id="pager"></div>
@@ -143,7 +152,7 @@ function render(){
     grid.appendChild(d);
   });
   pager.innerHTML='';
-  if(pages>1)for(var i=1;i<=pages;i++)(function(n){var b=el('button',n===page?'on':'',String(n));b.onclick=function(){page=n;render();window.scrollTo({top:0,behavior:'smooth'})};pager.appendChild(b)})(i);
+  if(pages>1)for(var i=1;i<=pages;i++)(function(n){var b=el('button',n===page?'on':'',String(n));b.onclick=function(){page=n;render();document.getElementById('chips').scrollIntoView({behavior:'smooth'})};pager.appendChild(b)})(i);
 }
 function openLb(c){
   document.getElementById('lbT').textContent=c.title;
@@ -190,6 +199,9 @@ window.adminLogin=function(){
       fetch(API+'/api/admin/check',{method:'POST',headers:{'X-Admin-Key':q}}).then(function(r){return r.json()}).then(function(j){if(j.ok){sessionStorage.setItem(KEY,q);render()}else alert('비밀번호가 맞지 않아요.')});
     }}).catch(function(){alert('지금은 관리자 기능을 쓸 수 없어요.')})};
 if(location.hash==='#admin')adminLogin();
+fetch('./').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+  var s=new DOMParser().parseFromString(t,'text/html').querySelector('#results .res'),box=document.getElementById('res');if(!s)return;
+  while(s.firstChild)box.appendChild(s.firstChild);box.hidden=false}).catch(function(){});
 load();
 })();
 </script>
