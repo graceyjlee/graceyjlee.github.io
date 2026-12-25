@@ -45,6 +45,16 @@ const BOT = /bot|crawl|spider|slurp|yeti|daum|kakaotalk-scrap|facebookexternalhi
 function kstDate(d = new Date()) {
   return new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 }
+// 하루 숫자(방문자 수·상담 신청 수)만 D1 home_daily에 적음. 이름·연락처·IP 등은 넣지 않음.
+// D1이 안 되더라도 페이지와 상담 접수는 그대로 되도록 오류는 삼킴.
+async function saveDaily(env, day, visits, consults) {
+  try {
+    await env.DB.prepare(
+      "INSERT INTO home_daily (day, visits, consults) VALUES (?1, ?2, ?3) ON CONFLICT(day) DO UPDATE SET " +
+      "visits = MAX(visits, excluded.visits), consults = CASE WHEN excluded.consults > 0 THEN MAX(consults + 1, excluded.consults) ELSE consults END"
+    ).bind(day, visits, consults).run();
+  } catch {}
+}
 async function countVisit(req, env) {
   try {
     const ua = req.headers.get("User-Agent") || "";
@@ -58,6 +68,7 @@ async function countVisit(req, env) {
     rec.seen.push(h);
     rec.n = rec.seen.length;
     await env.REVIEWS.put(key, JSON.stringify(rec), { expirationTtl: 400 * 86400 });
+    await saveDaily(env, day, rec.n, 0);
   } catch {}
 }
 
@@ -69,7 +80,7 @@ async function ntfy(env, title, message) {
   } catch {}
 }
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   const p = url.pathname;
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
 
@@ -173,6 +184,7 @@ async function api(req, env, url) {
     const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
     list.unshift({ id: crypto.randomUUID().slice(0, 8), date: now, name, phone, school: clean(b.school, 20), grade: clean(b.grade, 20), text: clean(b.text, 500) });
     await env.REVIEWS.put("consults", JSON.stringify(list.slice(0, 500)));
+    ctx.waitUntil(saveDaily(env, day, 0, list.filter((c) => c.date.startsWith(day)).length));
     await ntfy(env, "새 상담 신청", "홈페이지에 상담 신청이 들어왔어요. 관리자 화면에서 확인해 주세요.");
     return json(req, { ok: true });
   }
@@ -289,6 +301,9 @@ async function api(req, env, url) {
 
   // ---- 성장사례 (관리자만 올리기·삭제) ----
   if (p === "/api/cases" && req.method === "GET") {
+    // 메인·성장사례 페이지가 열릴 때마다 부르는 주소라 여기서 방문을 셈
+    // (HTML 페이지는 정적 파일로 바로 나가서 이 코드를 거치지 않음)
+    ctx.waitUntil(countVisit(req, env));
     const mine = (await env.REVIEWS.get("cases", "json")) || [];
     const hidden = (await env.REVIEWS.get("hidden_cases", "json")) || [];
     let base = [];
@@ -361,11 +376,7 @@ async function api(req, env, url) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (url.pathname.startsWith("/api/")) return api(req, env, url);
-    const pg = url.pathname;
-    if (req.method === "GET" && (pg === "/" || pg === "/index.html" || pg === "/growth.html" || pg === "/growth") && (req.headers.get("Accept") || "").includes("text/html")) {
-      ctx.waitUntil(countVisit(req, env));
-    }
+    if (url.pathname.startsWith("/api/")) return api(req, env, url, ctx);
     return env.ASSETS.fetch(req);
   },
 };
