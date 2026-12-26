@@ -774,19 +774,55 @@ function admin(){return sessionStorage.getItem(KEY)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function loadNotify(){
   var box=document.getElementById('rvNotify');if(!admin()||!box)return;
-  var call=function(m,b){return fetch(API+'/api/admin/notify',{method:m,headers:{'Content-Type':'application/json','X-Admin-Key':admin()},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json()})};
-  var draw=function(t){box.innerHTML='';var h=el('div','','상담 신청 휴대폰 알림');h.style.cssText='font-weight:700;margin-bottom:8px';box.appendChild(h);
-    var btn=function(x,f){var b=el('button','rv-more',x);b.type='button';b.style.cssText='padding:5px 12px;margin:6px 6px 0 0';b.onclick=f;return b};
-    if(!t){box.appendChild(el('div','','지금은 꺼져 있어요.'));box.appendChild(btn('알림 켜기',function(){call('POST',{action:'enable'}).then(function(j){draw(j.topic)})}));return}
-    var st='1. 휴대폰에 무료 앱 ntfy를 설치하세요 (앱스토어·플레이스토어에서 ntfy 검색).\n2. 앱에서 + 버튼을 누르고 아래 구독 이름을 그대로 넣으세요.\n3. 아래 테스트 알림 보내기를 눌러 알림이 오는지 확인하세요.';
-    var p=el('div','',st);p.style.whiteSpace='pre-line';p.style.fontSize='14px';box.appendChild(p);
-    var c=el('div','',t);c.style.cssText='font-family:monospace;font-size:17px;font-weight:700;margin:8px 0;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;user-select:all';box.appendChild(c);
-    box.appendChild(btn('구독 이름 복사',function(){navigator.clipboard&&navigator.clipboard.writeText(t)}));
-    box.appendChild(btn('테스트 알림 보내기',function(){call('POST',{action:'test'}).then(function(){alert('테스트 알림을 보냈어요.')})}));
-    box.appendChild(btn('알림 끄기',function(){if(confirm('알림을 끌까요?'))call('POST',{action:'off'}).then(function(){draw('')})}));
+  var SW=navigator.serviceWorker,can=!!(SW&&window.PushManager&&window.Notification),pub='';
+  var txt=function(t,bold){var d=el('div','',t);d.style.cssText=bold?'font-weight:700;margin-bottom:8px':'font-size:14px;white-space:pre-line;margin-top:6px';box.appendChild(d);return d};
+  var btn=function(x,f){var b=el('button','rv-more',x);b.type='button';b.style.cssText='padding:8px 14px;margin:8px 6px 0 0';
+    b.onclick=function(){if(b.disabled)return;b.disabled=true;b.textContent='잠시만요…';
+      Promise.resolve().then(f).catch(function(e){alert((e&&e.ko)||'지금은 안 됐어요. 잠시 후 다시 눌러 주세요.')}).then(function(){b.disabled=false;b.textContent=x})};
+    box.appendChild(b)};
+  var fail=function(m){var e=new Error(m);e.ko=m;return e};
+  var u8=function(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)})};
+  var b64=function(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+  var pack=function(s){return s?{endpoint:s.endpoint,p256dh:b64(s.getKey('p256dh')),auth:b64(s.getKey('auth'))}:undefined};
+  var mine=function(){return can?SW.getRegistration('/').then(function(r){return r?r.pushManager.getSubscription():null}):Promise.resolve(null)};
+  var call=function(action,s){return fetch(API+'/api/admin/notify',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':admin()},body:JSON.stringify({action:action,key:pub,sub:pack(s)})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw fail(j.error);pub=j.key;return j})})};
+  var act=function(a){return function(){return mine().then(function(s){return call(a,s)}).then(draw)}};
+  var turnOn=function(){
+    return Notification.requestPermission().then(function(p){
+      if(p!=='granted')throw fail('알림이 허용되지 않았어요. 주소창 왼쪽 아이콘을 누르고 알림을 허용한 뒤 다시 눌러 주세요.');
+      return SW.register('/sw.js',{scope:'/'})}).then(function(){return SW.ready}).then(function(r){
+      return r.pushManager.getSubscription().then(function(s){
+        return (s?s.unsubscribe():Promise.resolve()).then(function(){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(pub)})})})
+    }).then(function(s){return call('on',s)}).then(draw)};
+  var turnOff=function(){if(!confirm('이 기기에서 알림을 끌까요?'))return;
+    return mine().then(function(s){return call('off',s).then(function(j){return (s?s.unsubscribe():Promise.resolve()).then(function(){draw(j)})})})};
+  var draw=function(j){box.innerHTML='';txt('상담 신청 휴대폰 알림',true);
+    if(!can)txt('이 브라우저에서는 알림을 켤 수 없어요. 휴대폰의 크롬이나 삼성 인터넷에서 이 화면을 열어 주세요.');
+    else if(API)txt('알림은 yeolmae.graceyj.workers.dev 주소의 관리자 화면에서 켤 수 있어요.');
+    else if(j.on){
+      txt('이 기기는 알림이 켜져 있어요. 새 상담 신청이 들어오면 바로 떠요.');
+      if(j.sent==='ok')txt('방금 테스트 알림을 보냈어요. 안 뜨면 휴대폰 설정에서 이 브라우저의 알림이 켜져 있는지 봐 주세요.');
+      if(j.sent==='fail')txt('테스트 알림을 보내지 못했어요. 잠시 후 테스트 알림 보내기를 다시 눌러 주세요.');
+      btn('테스트 알림 보내기',act('test'));btn('이 기기 알림 끄기',turnOff);
+    }else{
+      if(j.sent==='gone')txt('이 기기의 알림 연결이 끊어져 있었어요. 다시 켜 주세요.');
+      txt('이 기기는 알림이 꺼져 있어요. 알림을 받을 휴대폰에서 아래 버튼을 누르고, 허용할지 물으면 허용을 누르세요. 설치할 앱은 없어요.');
+      btn('이 기기에서 알림 켜기',turnOn);
+    }
+    if(j.others){txt('다른 기기 '+j.others+'대에서도 알림을 받고 있어요.');btn('다른 기기 모두 끄기',function(){if(confirm('다른 기기의 알림을 모두 끌까요?'))return act('off_others')()})}
+    if(j.ntfy){
+      txt('예전 ntfy 앱 알림도 아직 같이 가고 있어요. 휴대폰에 테스트 알림이 뜬 것을 보신 뒤에 끄세요.').style.cssText+=';border-top:1px solid var(--line);margin-top:14px;padding-top:10px';
+      btn('ntfy 알림 끄기',function(){if(confirm(j.on||j.others?'휴대폰에 테스트 알림이 떴나요? 확인을 누르면 ntfy 알림이 꺼져요.':'새 알림이 아직 꺼져 있어요. 지금 끄면 상담 신청 알림이 오지 않아요. 그래도 끌까요?'))return act('ntfy_off')()});
+    }
   };
-  call('GET').then(function(j){draw(j.topic||'')}).catch(function(){box.textContent='알림 설정을 불러오지 못했어요.'});
+  mine().then(function(s){return call('state').then(function(j){
+    // 열쇠가 바뀐 예전 등록이면 꺼진 것으로 보고 다시 켜게 함
+    if(!s||(s.options.applicationServerKey&&b64(s.options.applicationServerKey)!==pub))return j;
+    return call('state',s)})}).then(draw).catch(function(){box.textContent='알림 설정을 불러오지 못했어요.'});
 }
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){
+  var t=e.data&&e.data.type;if(t==='open-admin')yeolmaeAdmin();if((t==='open-admin'||t==='consult-push')&&admin())loadConsults()});
 function loadConsults(){
   var box=document.getElementById('rvConsults');if(!admin()||!box)return;
   box.textContent='상담 신청을 불러오는 중이에요…';

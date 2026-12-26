@@ -72,12 +72,97 @@ async function countVisit(req, env) {
   } catch {}
 }
 
-async function ntfy(env, title, message) {
+// ---- 상담 신청 휴대폰 알림 (웹 푸시) ----
+// 서명용 열쇠는 처음 한 번 만들어 KV 'push_vapid'에만 둠(코드·저장소에는 넣지 않음).
+// 알림 받는 기기는 KV 'push:<기기 id>'에 하나씩 둠. 알림 글에는 신청자 정보를 넣지 않음.
+const u8 = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const b64u = (buf) => b64(buf).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const EC = { name: "ECDSA", namedCurve: "P-256" };
+
+async function vapid(env) {
+  let v = await env.REVIEWS.get("push_vapid", "json");
+  if (!v) {
+    const k = await crypto.subtle.generateKey(EC, true, ["sign", "verify"]);
+    v = { pub: b64u(await crypto.subtle.exportKey("raw", k.publicKey)), jwk: await crypto.subtle.exportKey("jwk", k.privateKey) };
+    await env.REVIEWS.put("push_vapid", JSON.stringify(v));
+  }
+  return v;
+}
+async function vapidHeader(v, endpoint) {
+  const part = (o) => b64u(enc.encode(JSON.stringify(o)));
+  const body = part({ typ: "JWT", alg: "ES256" }) + "." + part({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: ORIGINS[0] + "/" });
+  const key = await crypto.subtle.importKey("jwk", v.jwk, EC, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(body));
+  return "vapid t=" + body + "." + b64u(sig) + ", k=" + v.pub;
+}
+// 알림 내용 암호화 (RFC 8291, aes128gcm)
+async function sealPush(sub, text) {
+  const ua = u8(sub.p256dh), auth = u8(sub.auth);
+  const hkdf = async (ikm, salt, info, len) => {
+    const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
+  };
+  const cat = (...xs) => { const r = new Uint8Array(xs.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of xs) { r.set(x, o); o += x.length; } return r; };
+  const DH = { name: "ECDH", namedCurve: "P-256" };
+  const me = await crypto.subtle.generateKey(DH, true, ["deriveBits"]);
+  const as = new Uint8Array(await crypto.subtle.exportKey("raw", me.publicKey));
+  const shared = await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", ua, DH, false, []) }, me.privateKey, 256);
+  const ikm = await hkdf(shared, auth, cat(enc.encode("WebPush: info\0"), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(ikm, salt, enc.encode("Content-Encoding: aes128gcm\0"), 16);
+  const iv = await hkdf(ikm, salt, enc.encode("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, cat(enc.encode(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0, as.length]), as, ct);
+}
+// 한 기기에 보냄. "ok" | "gone"(기기에서 꺼짐, 등록 지움) | "fail"
+async function pushOne(env, id, sub, msg) {
   try {
-    const topic = await env.REVIEWS.get("ntfy_topic");
-    if (!topic) return;
-    await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic, title, message, priority: 4, tags: ["cherries"], click: "https://yeolmae.graceyj.workers.dev/#admin" }) });
-  } catch {}
+    const v = await vapid(env);
+    for (let i = 0; i < 2; i++) {
+      let st = 0;
+      try {
+        const r = await fetch(sub.endpoint, {
+          method: "POST", signal: AbortSignal.timeout(8000), body: await sealPush(sub, JSON.stringify(msg)),
+          headers: { Authorization: await vapidHeader(v, sub.endpoint), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high" },
+        });
+        st = r.status;
+      } catch {}
+      if (st >= 200 && st < 300) return "ok";
+      if (st === 404 || st === 410) { await env.REVIEWS.delete("push:" + id); return "gone"; }
+      if (st && st !== 429 && st < 500) break; // 다시 보내도 같은 결과
+      if (!i) await new Promise((r) => setTimeout(r, 1000));
+    }
+    console.log("push failed", new URL(sub.endpoint).host);
+  } catch (e) { console.log("push error", e && e.message); }
+  return "fail";
+}
+const pushIds = async (env) => (await env.REVIEWS.list({ prefix: "push:" })).keys.map((k) => k.name.slice(5));
+
+async function ntfy(env, title, message) {
+  const topic = await env.REVIEWS.get("ntfy_topic");
+  if (!topic) return;
+  await fetch("https://ntfy.sh/", { method: "POST", signal: AbortSignal.timeout(8000), headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic, title, message, priority: 4, tags: ["cherries"], click: "https://yeolmae.graceyj.workers.dev/#admin" }) });
+}
+// 새 상담 신청 알림: 등록된 기기 모두 + (끄기 전까지) 예전 ntfy. 실패해도 접수에는 영향 없음.
+async function notifyConsult(env) {
+  const title = "새 상담 신청", body = "홈페이지에 상담 신청이 들어왔어요. 관리자 화면에서 확인해 주세요.";
+  await Promise.allSettled([
+    ntfy(env, title, body),
+    pushIds(env).then((ids) => Promise.all(ids.map(async (id) => {
+      const sub = await env.REVIEWS.get("push:" + id, "json");
+      if (sub) await pushOne(env, id, sub, { title, body });
+    }))),
+  ]);
+}
+// 브라우저가 준 등록 정보 확인
+function readSub(x) {
+  try {
+    const u = new URL(x.endpoint);
+    if (u.protocol !== "https:" || x.endpoint.length > 1500) return null;
+    if (u8(x.p256dh).length !== 65 || u8(x.auth).length !== 16) return null;
+    return { endpoint: x.endpoint, p256dh: x.p256dh, auth: x.auth };
+  } catch { return null; }
 }
 
 async function api(req, env, url, ctx) {
@@ -185,7 +270,7 @@ async function api(req, env, url, ctx) {
     list.unshift({ id: crypto.randomUUID().slice(0, 8), date: now, name, phone, school: clean(b.school, 20), grade: clean(b.grade, 20), text: clean(b.text, 500) });
     await env.REVIEWS.put("consults", JSON.stringify(list.slice(0, 500)));
     ctx.waitUntil(saveDaily(env, day, 0, list.filter((c) => c.date.startsWith(day)).length));
-    await ntfy(env, "새 상담 신청", "홈페이지에 상담 신청이 들어왔어요. 관리자 화면에서 확인해 주세요.");
+    ctx.waitUntil(notifyConsult(env));
     return json(req, { ok: true });
   }
   if (p === "/api/admin/consults" && req.method === "GET") {
@@ -202,19 +287,34 @@ async function api(req, env, url, ctx) {
 
   if (p === "/api/admin/notify") {
     if (!(await isAdmin(env, req.headers.get("X-Admin-Key")))) return json(req, { error: "관리자만 할 수 있어요." }, 403);
-    if (req.method === "GET") return json(req, { topic: (await env.REVIEWS.get("ntfy_topic")) || "" });
-    if (req.method === "POST") {
-      let b = {};
-      try { b = await req.json(); } catch {}
-      if (b.action === "enable") {
-        const r = crypto.getRandomValues(new Uint8Array(9));
-        const topic = "yeolmae-" + Array.from(r, (x) => x.toString(16).padStart(2, "0")).join("");
-        await env.REVIEWS.put("ntfy_topic", topic);
-        return json(req, { topic });
-      }
-      if (b.action === "off") { await env.REVIEWS.delete("ntfy_topic"); return json(req, { topic: "" }); }
-      if (b.action === "test") { await ntfy(env, "테스트 알림", "열매국어학원 홈페이지 알림이 잘 연결됐어요."); return json(req, { ok: true }); }
+    if (req.method !== "POST") return json(req, { error: "잘못된 요청이에요." }, 405);
+    let b = {};
+    try { b = await req.json(); } catch {}
+    const id = b.sub && b.sub.endpoint ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(String(b.sub.endpoint)))).slice(0, 12), (x) => x.toString(16).padStart(2, "0")).join("") : "";
+    const sub = readSub(b.sub || {});
+    // 지금 상태: 이 기기가 켜져 있는지, 다른 기기 수, 예전 ntfy가 아직 켜져 있는지
+    const state = async (more) => json(req, {
+      key: (await vapid(env)).pub,
+      on: !!(id && (await env.REVIEWS.get("push:" + id))),
+      others: (await pushIds(env)).filter((x) => x !== id).length,
+      ntfy: !!(await env.REVIEWS.get("ntfy_topic")),
+      ...more,
+    });
+    if (b.action === "state") return state();
+    if (b.action === "on" || b.action === "test") {
+      if (!sub) return json(req, { error: "이 기기의 알림 정보를 읽지 못했어요." }, 400);
+      if (b.key !== (await vapid(env)).pub) return json(req, { error: "화면을 새로 고친 뒤 다시 눌러 주세요." }, 409);
+      await env.REVIEWS.put("push:" + id, JSON.stringify(sub));
+      const sent = await pushOne(env, id, sub, { title: "테스트 알림", body: "알림이 잘 연결됐어요. 새 상담 신청이 들어오면 이렇게 떠요.", tag: "test" });
+      return state({ on: sent !== "gone", sent });
     }
+    if (b.action === "off") { if (id) await env.REVIEWS.delete("push:" + id); return state({ on: false }); }
+    if (b.action === "off_others") {
+      for (const x of await pushIds(env)) if (x !== id) await env.REVIEWS.delete("push:" + x);
+      return state({ others: 0 });
+    }
+    if (b.action === "ntfy_off") { await env.REVIEWS.delete("ntfy_topic"); return state({ ntfy: false }); }
+    return json(req, { error: "잘못된 요청이에요." }, 400);
   }
 
   // ---- 영상 (설명회 / 시험 분석) ----
